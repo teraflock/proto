@@ -824,10 +824,15 @@ type EmbeddingResult struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	RequestId string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Flattened row-major [input_count x dims].
-	Embeddings    []float32 `protobuf:"fixed32,2,rep,packed,name=embeddings,proto3" json:"embeddings,omitempty"`
-	Dims          uint32    `protobuf:"varint,3,opt,name=dims,proto3" json:"dims,omitempty"`
-	Usage         *v1.Usage `protobuf:"bytes,4,opt,name=usage,proto3" json:"usage,omitempty"`
-	Error         string    `protobuf:"bytes,5,opt,name=error,proto3" json:"error,omitempty"`
+	Embeddings []float32 `protobuf:"fixed32,2,rep,packed,name=embeddings,proto3" json:"embeddings,omitempty"`
+	Dims       uint32    `protobuf:"varint,3,opt,name=dims,proto3" json:"dims,omitempty"`
+	Usage      *v1.Usage `protobuf:"bytes,4,opt,name=usage,proto3" json:"usage,omitempty"`
+	Error      string    `protobuf:"bytes,5,opt,name=error,proto3" json:"error,omitempty"`
+	// True when the runtime rejected the input itself (an input longer than
+	// the model's context): retrying on another node cannot help and the
+	// node is not at fault, so the coordinator stops without a penalty and
+	// the gateway answers 400. `error` carries the runtime's reason.
+	InvalidInput  bool `protobuf:"varint,6,opt,name=invalid_input,json=invalidInput,proto3" json:"invalid_input,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -895,6 +900,13 @@ func (x *EmbeddingResult) GetError() string {
 		return x.Error
 	}
 	return ""
+}
+
+func (x *EmbeddingResult) GetInvalidInput() bool {
+	if x != nil {
+		return x.InvalidInput
+	}
+	return false
 }
 
 // DecisionResult is the whole answer to a kind=DECISION dispatch: one
@@ -2179,7 +2191,7 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\rfinish_reason\x18\x05 \x01(\x0e2\x1c.flock.types.v1.FinishReasonR\ffinishReason\x12+\n" +
 	"\x05usage\x18\x06 \x01(\v2\x15.flock.types.v1.UsageR\x05usage\x12\x14\n" +
 	"\x05error\x18\a \x01(\tR\x05error\x12\x1c\n" +
-	"\treasoning\x18\b \x01(\tR\treasoning\"\xa7\x01\n" +
+	"\treasoning\x18\b \x01(\tR\treasoning\"\xcc\x01\n" +
 	"\x0fEmbeddingResult\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1e\n" +
@@ -2188,7 +2200,8 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"embeddings\x12\x12\n" +
 	"\x04dims\x18\x03 \x01(\rR\x04dims\x12+\n" +
 	"\x05usage\x18\x04 \x01(\v2\x15.flock.types.v1.UsageR\x05usage\x12\x14\n" +
-	"\x05error\x18\x05 \x01(\tR\x05error\"\xd1\x01\n" +
+	"\x05error\x18\x05 \x01(\tR\x05error\x12#\n" +
+	"\rinvalid_input\x18\x06 \x01(\bR\finvalidInput\"\xd1\x01\n" +
 	"\x0eDecisionResult\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x128\n" +

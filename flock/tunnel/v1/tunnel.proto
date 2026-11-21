@@ -120,6 +120,11 @@ message EmbeddingResult {
   uint32 dims = 3;
   flock.types.v1.Usage usage = 4;
   string error = 5;
+  // True when the runtime rejected the input itself (an input longer than
+  // the model's context): retrying on another node cannot help and the
+  // node is not at fault, so the coordinator stops without a penalty and
+  // the gateway answers 400. `error` carries the runtime's reason.
+  bool invalid_input = 6;
 }
 
 // DecisionResult is the whole answer to a kind=DECISION dispatch: one
