@@ -104,7 +104,13 @@ message TokenChunk {
   uint32 token_count = 3;
   bool done = 4;
   flock.types.v1.FinishReason finish_reason = 5;
-  flock.types.v1.Usage usage = 6; // set when done
+  // The request's token counts. Always set on the done chunk (the final
+  // count). A node may also set it on earlier chunks as the count so far:
+  // every prompt token, and the completion tokens generated up to and
+  // including this chunk. The coordinator keeps the latest one, so an
+  // answer its time limit cuts off can still be closed out and billed
+  // (design note 2026-11-29-running-usage).
+  flock.types.v1.Usage usage = 6;
   string error = 7;              // set with FINISH_REASON_ERROR
   // Chain-of-thought delta for reasoning models, separate from delta so
   // the gateway can expose it as OpenAI's `reasoning_content`. Both are

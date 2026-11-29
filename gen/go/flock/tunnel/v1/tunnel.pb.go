@@ -723,8 +723,14 @@ type TokenChunk struct {
 	TokenCount   uint32                 `protobuf:"varint,3,opt,name=token_count,json=tokenCount,proto3" json:"token_count,omitempty"`
 	Done         bool                   `protobuf:"varint,4,opt,name=done,proto3" json:"done,omitempty"`
 	FinishReason v1.FinishReason        `protobuf:"varint,5,opt,name=finish_reason,json=finishReason,proto3,enum=flock.types.v1.FinishReason" json:"finish_reason,omitempty"`
-	Usage        *v1.Usage              `protobuf:"bytes,6,opt,name=usage,proto3" json:"usage,omitempty"` // set when done
-	Error        string                 `protobuf:"bytes,7,opt,name=error,proto3" json:"error,omitempty"` // set with FINISH_REASON_ERROR
+	// The request's token counts. Always set on the done chunk (the final
+	// count). A node may also set it on earlier chunks as the count so far:
+	// every prompt token, and the completion tokens generated up to and
+	// including this chunk. The coordinator keeps the latest one, so an
+	// answer its time limit cuts off can still be closed out and billed
+	// (design note 2026-11-29-running-usage).
+	Usage *v1.Usage `protobuf:"bytes,6,opt,name=usage,proto3" json:"usage,omitempty"`
+	Error string    `protobuf:"bytes,7,opt,name=error,proto3" json:"error,omitempty"` // set with FINISH_REASON_ERROR
 	// Chain-of-thought delta for reasoning models, separate from delta so
 	// the gateway can expose it as OpenAI's `reasoning_content`. Both are
 	// relayed in full: the customer is billed for reasoning tokens and

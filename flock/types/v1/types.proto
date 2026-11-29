@@ -244,6 +244,9 @@ enum Tier {
 enum FinishReason {
   FINISH_REASON_UNSPECIFIED = 0;
   FINISH_REASON_STOP = 1;
+  // The answer was cut off: max_tokens was reached, the model's context
+  // filled, or (set by the coordinator, never by a node) the mesh's time
+  // limit for one request came while the answer was still arriving.
   FINISH_REASON_LENGTH = 2;
   FINISH_REASON_CANCELLED = 3;
   FINISH_REASON_ERROR = 4;

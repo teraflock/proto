@@ -192,9 +192,12 @@ type FinishReason int32
 const (
 	FinishReason_FINISH_REASON_UNSPECIFIED FinishReason = 0
 	FinishReason_FINISH_REASON_STOP        FinishReason = 1
-	FinishReason_FINISH_REASON_LENGTH      FinishReason = 2
-	FinishReason_FINISH_REASON_CANCELLED   FinishReason = 3
-	FinishReason_FINISH_REASON_ERROR       FinishReason = 4
+	// The answer was cut off: max_tokens was reached, the model's context
+	// filled, or (set by the coordinator, never by a node) the mesh's time
+	// limit for one request came while the answer was still arriving.
+	FinishReason_FINISH_REASON_LENGTH    FinishReason = 2
+	FinishReason_FINISH_REASON_CANCELLED FinishReason = 3
+	FinishReason_FINISH_REASON_ERROR     FinishReason = 4
 )
 
 // Enum value maps for FinishReason.
