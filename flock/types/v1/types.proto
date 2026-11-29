@@ -117,9 +117,43 @@ message GenerationParams {
   double presence_penalty = 7;
 }
 
+// ChatMessage is one message of a chat request.
+//
+// Text-only messages (every message before the 2026-11-29 design note, and
+// most after it) use content alone and leave parts empty: their bytes on
+// the wire and under the dispatch signature are unchanged.
+//
+// A message that carries an image sets parts to the whole content in
+// order, and still sets content, to the text parts joined with "\n", so
+// that anything which reads only content (a log line, a prompt-size
+// estimate) sees the message's text. A reader that understands parts and
+// finds them non-empty must use parts and ignore content.
 message ChatMessage {
   string role = 1; // "system", "user", "assistant", "tool"
   string content = 2;
+  repeated ContentPart parts = 3;
+}
+
+// ContentPart is one piece of a message that carries more than text.
+message ContentPart {
+  oneof part {
+    string text = 1;
+    ImagePart image = 2;
+  }
+}
+
+// ImagePart is an image by value. Nothing on the mesh fetches a URL: the
+// gateway takes images as data: URLs, decodes and caps them, and the
+// bytes travel with the request (design note 2026-11-29).
+message ImagePart {
+  // The image file exactly as the customer sent it (PNG or JPEG).
+  bytes data = 1;
+  string mime = 2; // "image/png", "image/jpeg"
+  // Pixel size, read from the file header by the gateway. The control
+  // plane bounds the prompt tokens a node may report for the image with
+  // it; a node does not need it to serve.
+  uint32 width = 3;
+  uint32 height = 4;
 }
 
 enum RequestKind {
@@ -247,4 +281,11 @@ message ModelState {
   // and the node agree on why the model is there. Empty from daemons that
   // predate the field; the coordinator then records only the state.
   string reason = 5;
+  // The loaded instance takes image input: the model has a vision
+  // projector (ModelSpec.mmproj), the daemon loaded it, and the daemon
+  // understands ChatMessage.parts. Meaningful with state "ready" only.
+  // The coordinator sends a request that carries an image only to a node
+  // that reports this, so a daemon that predates the field (which would
+  // drop the image and answer from the text alone) is never sent one.
+  bool image_input = 6;
 }
