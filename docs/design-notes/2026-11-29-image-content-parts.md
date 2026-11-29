@@ -137,11 +137,15 @@ more reason it must never be sent an image; `image_input` guarantees it.
 - **Old gateway, new coordinator** (mid-deploy): no request carries
   `parts`.
 - **Catalog.** Adding an `mmproj` entry to a model that nodes already
-  hold as a single file changes how flockd stores it (a multi-file model
-  lives in its own directory). The daemon release that reports
-  `image_input` must adopt the file it already has and fetch only the
-  projector; without that, promoting the catalog would make every node
-  download the model again (28 GB for `qwen3.6-35b-a3b`).
+  hold as a single file does not reach them by itself: a daemon before
+  the release that reports `image_input` sees the file it has as a cache
+  hit and never fetches the projector, so the model stays text only
+  there (and, reporting no `image_input`, is never sent an image). The
+  release that reports `image_input` fetches just the projector and moves
+  the weights it already verified into the multi-file layout, without
+  downloading them again (flockd `models.Manager.extend`). Promote the
+  catalog after that release is on the nodes. (An earlier version of
+  this note said nodes would download the model again; they would not.)
 
 No version gate is needed: the capability is reported, not inferred from
 `daemon_version`.
