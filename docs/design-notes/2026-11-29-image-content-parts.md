@@ -52,8 +52,10 @@ and ignores `content`.
 surface). An `https:` image URL is a 400.
 
 **Gateway (admission).**
-- At most 4 images per request and 10 MB per decoded image; PNG and
-  JPEG. Each is a config knob with these defaults.
+- At most 4 images per request, 10 MiB per decoded image and 36
+  megapixels per image; PNG and JPEG. Each is a config knob with these
+  defaults. The pixel limit is there for the node: a small file can
+  decompress to a very large picture, and it is a node that decodes it.
 - It reads the file header: the type must match the bytes, and `width`
   and `height` go into the part. A file whose header does not parse is a
   400; nothing is routed.
