@@ -111,6 +111,11 @@ message GenerationParams {
   uint64 seed = 1;
   double temperature = 2;
   double top_p = 3;
+  // The most completion tokens to generate. 0 is no cap: the runtime
+  // generates until the model stops or its context is full, and reports
+  // FINISH_REASON_LENGTH for the second, as it does when a cap is reached.
+  // The gateway sends 0 for a request that set no max_tokens (design note
+  // 2026-11-29-max-tokens-zero-is-no-cap).
   uint32 max_tokens = 4;
   repeated string stop = 5;
   double frequency_penalty = 6;

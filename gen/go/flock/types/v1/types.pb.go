@@ -867,14 +867,19 @@ func (x *ResourceBudget) GetServePolicy() string {
 // GenerationParams travel with every dispatch. Seed is always set so
 // retries and canary comparisons are deterministic for greedy decoding.
 type GenerationParams struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	Seed             uint64                 `protobuf:"varint,1,opt,name=seed,proto3" json:"seed,omitempty"`
-	Temperature      float64                `protobuf:"fixed64,2,opt,name=temperature,proto3" json:"temperature,omitempty"`
-	TopP             float64                `protobuf:"fixed64,3,opt,name=top_p,json=topP,proto3" json:"top_p,omitempty"`
-	MaxTokens        uint32                 `protobuf:"varint,4,opt,name=max_tokens,json=maxTokens,proto3" json:"max_tokens,omitempty"`
-	Stop             []string               `protobuf:"bytes,5,rep,name=stop,proto3" json:"stop,omitempty"`
-	FrequencyPenalty float64                `protobuf:"fixed64,6,opt,name=frequency_penalty,json=frequencyPenalty,proto3" json:"frequency_penalty,omitempty"`
-	PresencePenalty  float64                `protobuf:"fixed64,7,opt,name=presence_penalty,json=presencePenalty,proto3" json:"presence_penalty,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Seed        uint64                 `protobuf:"varint,1,opt,name=seed,proto3" json:"seed,omitempty"`
+	Temperature float64                `protobuf:"fixed64,2,opt,name=temperature,proto3" json:"temperature,omitempty"`
+	TopP        float64                `protobuf:"fixed64,3,opt,name=top_p,json=topP,proto3" json:"top_p,omitempty"`
+	// The most completion tokens to generate. 0 is no cap: the runtime
+	// generates until the model stops or its context is full, and reports
+	// FINISH_REASON_LENGTH for the second, as it does when a cap is reached.
+	// The gateway sends 0 for a request that set no max_tokens (design note
+	// 2026-11-29-max-tokens-zero-is-no-cap).
+	MaxTokens        uint32   `protobuf:"varint,4,opt,name=max_tokens,json=maxTokens,proto3" json:"max_tokens,omitempty"`
+	Stop             []string `protobuf:"bytes,5,rep,name=stop,proto3" json:"stop,omitempty"`
+	FrequencyPenalty float64  `protobuf:"fixed64,6,opt,name=frequency_penalty,json=frequencyPenalty,proto3" json:"frequency_penalty,omitempty"`
+	PresencePenalty  float64  `protobuf:"fixed64,7,opt,name=presence_penalty,json=presencePenalty,proto3" json:"presence_penalty,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
