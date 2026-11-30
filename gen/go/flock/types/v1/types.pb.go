@@ -883,8 +883,16 @@ type GenerationParams struct {
 	Stop             []string `protobuf:"bytes,5,rep,name=stop,proto3" json:"stop,omitempty"`
 	FrequencyPenalty float64  `protobuf:"fixed64,6,opt,name=frequency_penalty,json=frequencyPenalty,proto3" json:"frequency_penalty,omitempty"`
 	PresencePenalty  float64  `protobuf:"fixed64,7,opt,name=presence_penalty,json=presencePenalty,proto3" json:"presence_penalty,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// How much the model reasons before it answers, for models whose chat
+	// template has a switch for it. "" is the model's own default; "none"
+	// turns reasoning off where the template can (and asks for the least
+	// where it cannot); "low", "medium" and "high" are passed to templates
+	// that take a level and ignored by the rest. Chat only. A daemon before
+	// the release that reads this field is never sent it (design note
+	// 2026-11-29-reasoning-effort).
+	ReasoningEffort string `protobuf:"bytes,8,opt,name=reasoning_effort,json=reasoningEffort,proto3" json:"reasoning_effort,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *GenerationParams) Reset() {
@@ -964,6 +972,13 @@ func (x *GenerationParams) GetPresencePenalty() float64 {
 		return x.PresencePenalty
 	}
 	return 0
+}
+
+func (x *GenerationParams) GetReasoningEffort() string {
+	if x != nil {
+		return x.ReasoningEffort
+	}
+	return ""
 }
 
 // ChatMessage is one message of a chat request.
@@ -1741,7 +1756,7 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\vmax_disk_mb\x18\x04 \x01(\x04R\tmaxDiskMb\x12(\n" +
 	"\x10serve_on_battery\x18\x05 \x01(\bR\x0eserveOnBattery\x12(\n" +
 	"\x10max_temp_celsius\x18\x06 \x01(\rR\x0emaxTempCelsius\x12!\n" +
-	"\fserve_policy\x18\a \x01(\tR\vservePolicy\"\xe8\x01\n" +
+	"\fserve_policy\x18\a \x01(\tR\vservePolicy\"\x93\x02\n" +
 	"\x10GenerationParams\x12\x12\n" +
 	"\x04seed\x18\x01 \x01(\x04R\x04seed\x12 \n" +
 	"\vtemperature\x18\x02 \x01(\x01R\vtemperature\x12\x13\n" +
@@ -1750,7 +1765,8 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"max_tokens\x18\x04 \x01(\rR\tmaxTokens\x12\x12\n" +
 	"\x04stop\x18\x05 \x03(\tR\x04stop\x12+\n" +
 	"\x11frequency_penalty\x18\x06 \x01(\x01R\x10frequencyPenalty\x12)\n" +
-	"\x10presence_penalty\x18\a \x01(\x01R\x0fpresencePenalty\"n\n" +
+	"\x10presence_penalty\x18\a \x01(\x01R\x0fpresencePenalty\x12)\n" +
+	"\x10reasoning_effort\x18\b \x01(\tR\x0freasoningEffort\"n\n" +
 	"\vChatMessage\x12\x12\n" +
 	"\x04role\x18\x01 \x01(\tR\x04role\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x121\n" +

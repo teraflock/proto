@@ -120,6 +120,14 @@ message GenerationParams {
   repeated string stop = 5;
   double frequency_penalty = 6;
   double presence_penalty = 7;
+  // How much the model reasons before it answers, for models whose chat
+  // template has a switch for it. "" is the model's own default; "none"
+  // turns reasoning off where the template can (and asks for the least
+  // where it cannot); "low", "medium" and "high" are passed to templates
+  // that take a level and ignored by the rest. Chat only. A daemon before
+  // the release that reads this field is never sent it (design note
+  // 2026-11-29-reasoning-effort).
+  string reasoning_effort = 8;
 }
 
 // ChatMessage is one message of a chat request.

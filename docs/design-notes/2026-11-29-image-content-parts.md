@@ -150,6 +150,34 @@ more reason it must never be sent an image; `image_input` guarantees it.
 No version gate is needed: the capability is reported, not inferred from
 `daemon_version`.
 
+## Addendum, 2026-11-29: transparent images
+
+`ImagePart.data` is still the file's bytes as the customer sent them.
+What a node hands its runtime differs in one case, from flockd v0.9.10:
+a PNG with transparency (an alpha channel or a `tRNS` chunk, with at
+least one pixel that is not opaque) is drawn onto white and passed on as
+an opaque PNG of the same size.
+
+Why: llama-server decodes to three channels and drops the fourth, so a
+transparent pixel becomes the colour stored under it, usually black.
+Dark text on a transparent background reached the model as black on
+black; `qwen3.6-35b-a3b` called such an image "completely black" and
+read the same picture correctly once flattened (checked 2026-11-29).
+White is the background such images are made for and the one viewers
+give them.
+
+It is done on the node, not the gateway: flattening means decoding the
+image, and the note above keeps decoding (and a decompression bomb's
+memory) off the gateway.
+
+**Trust.** For such an image a daemon before v0.9.10 and one after give
+their runtimes different pixels, so two honest nodes can answer
+differently. A canary for a request that carries a possibly transparent
+PNG therefore uses a reference on the judged node's side of v0.9.10, and
+is skipped when there is none (control-plane `comparableDaemons`). The
+coordinator decides "possibly transparent" from the PNG header and chunk
+list, without decoding.
+
 ## Rejected alternatives
 
 - **Replace `content` with a oneof.** Not additive; every existing
