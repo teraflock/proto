@@ -51,7 +51,9 @@ local API, with the same validation on both.
   (from `wav`, `pcm`, `mp3`, `opus`, `flac`); otherwise
   `400 unsupported_format`. Default: `mp3` when the model serves it,
   else `wav`. **Open:** which formats the first runtime encodes.
-- `speed`: 0.25 to 4.0, default 1.0.
+- `speed`: 0.25 to 4.0, default 1.0; outside that is `400 invalid_speed`.
+- There is no language parameter in this version: the voice settles the
+  language (`SpeechInput.language` is sent empty).
 - The response body is the audio file itself, with its `Content-Type`,
   written as the pieces arrive. `X-Flock-Node`, `X-Flock-Tier` and
   `X-Flock-Request-Id` as on chat.
@@ -65,23 +67,33 @@ local API, with the same validation on both.
 ```
 
 - `model` (required): a model of kind image.
-- `prompt` (required): 1 to 4000 code points.
+- `prompt` (required): 1 to 4000 code points; longer is
+  `400 prompt_too_long`. The same bound and code apply to
+  `negative_prompt`.
 - `size`: `"<width>x<height>"`, one of the sizes the model's catalog
   entry allows; default the entry's default. Otherwise
   `400 unsupported_size` with the list.
 - `n`: 1. Anything else is `400 unsupported_n`.
 - `response_format`: `b64_json` (the default here). `url` is
   `400 unsupported_response_format`: nothing on the mesh hosts files.
-- `seed` (extension): the generation seed. Omitted, the gateway picks
-  one. Either way the response says which was used.
+- `seed` (extension): the generation seed, 1 to 2^53 - 1 (it has to
+  survive JSON). Omitted or 0, the gateway picks one in that range.
+  Either way the response says which was used.
 - `negative_prompt` (extension), `output_format`: `png` (default) or
   `jpeg`.
 - Steps and guidance are the model's catalog values and cannot be set:
   the price assumes them.
 - Response: `{"created": …, "data": [{"b64_json": "…"}], "seed": 7,
-  "usage": {"images": 1, "megapixels": 1.05}}`.
+  "usage": {"images": 1, "megapixels": 1.048576}}` (megapixels are exact:
+  width × height / 1e6).
 
 ### Errors both share
+
+A missing required field (`model`, `input`, `voice`, `prompt`) is a plain
+`400` naming it in `param`; a missing `voice` is `400 invalid_voice` with
+the list, like an unknown one. The default format is the first of `mp3`,
+`wav` (speech) or `png` (image) that the model lists, else the first
+format it lists.
 
 `503 no_capacity` / `model_warming` with `Retry-After` exactly as chat;
 `422 invalid_input` when the runtime itself refuses the input (text it
@@ -126,9 +138,14 @@ image for a minute from a dead one.
 
 `rpc RouteMedia(RouteMediaRequest) returns (stream RouteMediaChunk)`. The
 request carries the input in a `oneof` (which says the kind); the chunks
-mirror `MediaChunk`, and the last one adds `served_by_node_id` and
-`latency_ms`. A runtime refusal of the input ends the stream with
-`InvalidArgument`.
+mirror `MediaChunk`; every data chunk and the last chunk name the node
+(`served_by_node_id`), and the last adds `latency_ms`. A runtime refusal
+of the input ends the stream with `InvalidArgument`.
+
+The response's `Content-Type` is the one of the format the customer
+asked for, never whatever a node put in `mime`. A failure after audio
+has started to go out aborts the connection, so the customer never
+takes a short file for a whole one; such a request is not billed.
 
 The gateway relays speech pieces to the customer as they arrive, and
 collects an image to build its JSON. Once a data piece has been relayed
@@ -162,7 +179,9 @@ as life:
   beside the main artifact under their upstream names, not counted in
   `size_bytes` (as `mmproj` is not).
 - For speech and image models `min_vram_mb` / `min_ram_mb` are the loaded
-  footprint the catalog declares. Nothing is derived from `params_b` or
+  footprint the catalog declares, at its peak (an image model's includes
+  the VAE decode at its largest size). Placement budgets the larger of
+  the two against a node's memory. Nothing is derived from `params_b` or
   `context_length`: those models have no KV cache.
 
 `CapabilityProfile.runtimes` (`RuntimeBuild { runtime, build_id }`) lists
@@ -233,6 +252,8 @@ counterpart here.
 
 - Speech: per million input characters (Unicode code points of `input`).
 - Image: per image, by output megapixels (`width × height / 1e6`).
+- The node's share is the payout share of the model's `payout_class`
+  row, with the reputation multiplier, exactly as for tokens.
 
 The rates, and whether the batch and surge multipliers apply, are
 teraflock/docs#48 and land in SPEC §7 before any catalog entry carries a

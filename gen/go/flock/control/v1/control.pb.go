@@ -663,13 +663,16 @@ type RouteMediaChunk struct {
 	Info             *v1.MediaInfo          `protobuf:"bytes,3,opt,name=info,proto3" json:"info,omitempty"`
 	ProgressPermille uint32                 `protobuf:"varint,4,opt,name=progress_permille,json=progressPermille,proto3" json:"progress_permille,omitempty"`
 	Done             bool                   `protobuf:"varint,5,opt,name=done,proto3" json:"done,omitempty"`
-	// With done: the node's own count (a cross-check, see Usage), which
-	// node served, and the wall time it took.
-	Usage          *v1.Usage `protobuf:"bytes,6,opt,name=usage,proto3" json:"usage,omitempty"`
-	ServedByNodeId string    `protobuf:"bytes,7,opt,name=served_by_node_id,json=servedByNodeId,proto3" json:"served_by_node_id,omitempty"`
-	LatencyMs      uint32    `protobuf:"varint,8,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// With done: the node's own count (a cross-check, see Usage).
+	Usage *v1.Usage `protobuf:"bytes,6,opt,name=usage,proto3" json:"usage,omitempty"`
+	// Which node is serving: on every data chunk and on the done chunk, so
+	// the gateway can name the node in the response headers, which go out
+	// with the first byte of a speech response.
+	ServedByNodeId string `protobuf:"bytes,7,opt,name=served_by_node_id,json=servedByNodeId,proto3" json:"served_by_node_id,omitempty"`
+	// With done: the wall time the node took.
+	LatencyMs     uint32 `protobuf:"varint,8,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RouteMediaChunk) Reset() {

@@ -142,10 +142,13 @@ message RouteMediaChunk {
   flock.types.v1.MediaInfo info = 3;
   uint32 progress_permille = 4;
   bool done = 5;
-  // With done: the node's own count (a cross-check, see Usage), which
-  // node served, and the wall time it took.
+  // With done: the node's own count (a cross-check, see Usage).
   flock.types.v1.Usage usage = 6;
+  // Which node is serving: on every data chunk and on the done chunk, so
+  // the gateway can name the node in the response headers, which go out
+  // with the first byte of a speech response.
   string served_by_node_id = 7;
+  // With done: the wall time the node took.
   uint32 latency_ms = 8;
 }
 
