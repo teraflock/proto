@@ -287,6 +287,11 @@ message ImageInput {
   uint64 seed = 7;
   // The file format to return: "png" or "jpeg".
   string format = 8;
+  // Guidance for guidance-distilled models (the FLUX family), which keep
+  // `guidance` (the classifier-free scale) at 1 and take this instead.
+  // The model's catalog value; 0 = the model does not use it and the
+  // runtime is not sent one.
+  double distilled_guidance = 9;
 }
 
 // MediaInfo describes one output file, where the runtime knows it.

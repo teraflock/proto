@@ -1569,9 +1569,14 @@ type ImageInput struct {
 	// when the customer gave none, and returns it.
 	Seed uint64 `protobuf:"varint,7,opt,name=seed,proto3" json:"seed,omitempty"`
 	// The file format to return: "png" or "jpeg".
-	Format        string `protobuf:"bytes,8,opt,name=format,proto3" json:"format,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Format string `protobuf:"bytes,8,opt,name=format,proto3" json:"format,omitempty"`
+	// Guidance for guidance-distilled models (the FLUX family), which keep
+	// `guidance` (the classifier-free scale) at 1 and take this instead.
+	// The model's catalog value; 0 = the model does not use it and the
+	// runtime is not sent one.
+	DistilledGuidance float64 `protobuf:"fixed64,9,opt,name=distilled_guidance,json=distilledGuidance,proto3" json:"distilled_guidance,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ImageInput) Reset() {
@@ -1658,6 +1663,13 @@ func (x *ImageInput) GetFormat() string {
 		return x.Format
 	}
 	return ""
+}
+
+func (x *ImageInput) GetDistilledGuidance() float64 {
+	if x != nil {
+		return x.DistilledGuidance
+	}
+	return 0
 }
 
 // MediaInfo describes one output file, where the runtime knows it.
@@ -2358,7 +2370,7 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\x05voice\x18\x02 \x01(\tR\x05voice\x12\x16\n" +
 	"\x06format\x18\x03 \x01(\tR\x06format\x12\x14\n" +
 	"\x05speed\x18\x04 \x01(\x01R\x05speed\x12\x1a\n" +
-	"\blanguage\x18\x05 \x01(\tR\blanguage\"\xd9\x01\n" +
+	"\blanguage\x18\x05 \x01(\tR\blanguage\"\x88\x02\n" +
 	"\n" +
 	"ImageInput\x12\x16\n" +
 	"\x06prompt\x18\x01 \x01(\tR\x06prompt\x12'\n" +
@@ -2368,7 +2380,8 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\x05steps\x18\x05 \x01(\rR\x05steps\x12\x1a\n" +
 	"\bguidance\x18\x06 \x01(\x01R\bguidance\x12\x12\n" +
 	"\x04seed\x18\a \x01(\x04R\x04seed\x12\x16\n" +
-	"\x06format\x18\b \x01(\tR\x06format\"{\n" +
+	"\x06format\x18\b \x01(\tR\x06format\x12-\n" +
+	"\x12distilled_guidance\x18\t \x01(\x01R\x11distilledGuidance\"{\n" +
 	"\tMediaInfo\x12\x14\n" +
 	"\x05width\x18\x01 \x01(\rR\x05width\x12\x16\n" +
 	"\x06height\x18\x02 \x01(\rR\x06height\x12\x1f\n" +

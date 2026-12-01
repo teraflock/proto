@@ -107,7 +107,7 @@ another node and the node is not penalised.
 - `RequestKind`: `REQUEST_KIND_SPEECH = 5`, `REQUEST_KIND_IMAGE = 6`.
 - `SpeechInput { text, voice, format, speed, language }` and
   `ImageInput { prompt, negative_prompt, width, height, steps, guidance,
-  seed, format }`.
+  distilled_guidance, seed, format }`.
 - **The gateway resolves every default before routing.** A node is told
   exactly what to produce (speed never 0, seed never 0, steps and
   guidance always the catalog's), so two nodes given the same request are
@@ -228,7 +228,8 @@ image:                  # required when kind is image, forbidden otherwise
   sizes: ["512x512", "768x768", "1024x1024"]
   default_size: "1024x1024"
   steps: 4
-  guidance: 1.0
+  guidance: 1.0           # the classifier-free scale
+  distilled_guidance: 3.5 # optional: guidance-distilled models (FLUX) only
   formats: [png, jpeg]
   price_per_megapixel: 0  # USD per output megapixel (SPEC §7)
 ```
