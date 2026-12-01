@@ -332,7 +332,9 @@ counterpart here.
 
 A request is admitted only when the balance (and the budget) covers its
 price, which is known before routing; a balance that is positive but
-short is `402`, as when it is empty. Catalog unit prices are USD and may
+short is answered as an empty one is (`429 insufficient_quota`, as on
+chat). An image the customer leaves before it arrives is not billed:
+nothing of it was delivered. Catalog unit prices are USD and may
 be fractional; the control plane converts them to credits when it loads
 the catalog.
 
