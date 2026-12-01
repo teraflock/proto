@@ -7,9 +7,10 @@ the two epics (teraflock/docs#45 speech, teraflock/docs#46 image
 generation); where a repo's code and this note disagree, fix one of them
 in the same PR.
 
-The points marked **open** wait on the runtime spikes or on a decision of
-Anderson's (teraflock/docs#48 pricing, teraflock/docs#49 content policy).
-Nothing on the wire depends on them.
+Two things still wait on a decision of Anderson's: the rates
+(teraflock/docs#48) and the content policy for images
+(teraflock/docs#49). Nothing on the wire depends on them. The runtimes
+were settled by hands-on spikes on 2026-11-30 (see "Runtimes" below).
 
 ## What this is
 
@@ -50,7 +51,13 @@ local API, with the same validation on both.
 - `response_format`: one of the formats the model's catalog entry lists
   (from `wav`, `pcm`, `mp3`, `opus`, `flac`); otherwise
   `400 unsupported_format`. Default: `mp3` when the model serves it,
-  else `wav`. **Open:** which formats the first runtime encodes.
+  else `wav`. The first model serves `wav` (16-bit mono, 24 kHz, real
+  header sizes) and `pcm` (the same samples, no header); OpenAI clients
+  that rely on the `mp3` default must ask for `wav`.
+- Text the model cannot speak at all (no pronounceable content) is
+  `422 invalid_input`. The first model speaks English only, and its
+  catalog entry lists English voices only; text in another language is
+  not detected and comes back as garbled speech.
 - `speed`: 0.25 to 4.0, default 1.0; outside that is `400 invalid_speed`.
 - There is no language parameter in this version: the voice settles the
   language (`SpeechInput.language` is sent empty).
@@ -189,8 +196,8 @@ as life:
   Unspecified means "as the `embeddings` / `decision` booleans say",
   which stay for daemons that predate the field.
 - `runtime`: the runtime family that serves the model; `""` is
-  `llamacpp`. **Open:** the family names for speech and image, set when
-  the spikes settle the runtimes.
+  `llamacpp`. Speech models are served by `llamacpp` itself; image
+  models by `sdcpp` (see "Runtimes").
 - `files` (`ArtifactFile { role, url, sha256, size_bytes }`): the further
   files a model needs. Roles are the runtime's own slot names: `voices`
   (speech); `vae`, `llm`, `clip_l`, `clip_g`, `t5xxl` (image: the VAE and
@@ -258,6 +265,46 @@ Rules the validator enforces:
 `GET /v1/models` (gateway and daemon) reports `kind` and, for these
 models, `voices` / `formats` or `sizes` / `default_size`, so a client can
 build a valid request from the list alone.
+
+## Runtimes
+
+Settled by hands-on spikes on an Apple M3 Max, 2026-11-30 (write-ups on
+teraflock/docs#45 and #46).
+
+**Speech: llama.cpp, no second runtime.** `llama-server` serves
+Kokoro-82M from tag b12494 on (`POST /v1/audio/speech`; tested at
+b12887). A speech model is a `kind: speech` manifest with `runtime`
+left as `llamacpp`: its main artifact is the model GGUF and its
+`mmproj` is the second GGUF, which holds the decoder and every voice
+(no `files` entry, no voices file). The node:
+
+- starts `llama-server` with `-m`, `--mmproj`, one slot, and no context
+  or batch flags (they change where long text is split, and so the
+  audio); refuses the model on a build older than b12494;
+- splits the text at sentence ends into short requests itself, in one
+  fixed way, and joins the audio. `llama-server` neither streams
+  Kokoro's audio nor stops when the caller leaves, so this is what makes
+  progress and cancellation work; a request is at most 4096 characters;
+- always sends the same fixed seed (the model's vocoder noise is
+  otherwise random), so the same request gives the same audio on the
+  same build and lane;
+- asks for raw samples and writes the container itself.
+
+A Rust server on ONNX Runtime (Kokoros) was tried first and rejected:
+it links GPL-3 espeak-ng, holds 1.3 to 3.4 GB for an 82M-parameter
+model, answers 200 with noise on bad input, and has no Windows build.
+
+**Image: stable-diffusion.cpp, family `sdcpp`.** Its server at tag
+`master-1163-0915ceb`, driven through its native job API (submit, poll
+with per-step progress, cancel), never its OpenAI-style route (which
+ignores the seed, cannot be cancelled and returns local file paths).
+The node starts it bound to 127.0.0.1 with a per-child API key, checks
+health on a route that needs the key, pins `--flash-attn on` (the
+default probes timing at startup and makes output differ between
+restarts), sends steps and both guidance values with every request,
+and runs one job at a time. A model is a diffusion GGUF plus `files`
+by the server's own slot names (`vae`, `llm`, `clip_l`, `clip_g`,
+`t5xxl`).
 
 ## Usage and billing
 
