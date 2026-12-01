@@ -172,6 +172,53 @@ on it are unchanged.
 A model is placed on a node, and a request routed to it, only when the
 node lists the model's `runtime` and runs a daemon that knows the kind.
 
+## Catalog (teraflock/models)
+
+A media model's manifest says what the gateway needs to validate a
+request and what a node needs to load the model. New top-level fields:
+
+```yaml
+kind: speech            # chat (the default) | embedding | decision | speech | image
+runtime: <family>       # the runtime family that serves it; default llamacpp
+speech:                 # required when kind is speech, forbidden otherwise
+  voices: [af_heart, af_bella, am_adam]
+  formats: [wav, pcm]   # what the runtime encodes for this model
+  sample_rate: 24000
+  price_per_mchar: 0    # credits per million input characters (SPEC §7)
+image:                  # required when kind is image, forbidden otherwise
+  sizes: ["512x512", "768x768", "1024x1024"]
+  default_size: "1024x1024"
+  steps: 4
+  guidance: 1.0
+  formats: [png, jpeg]
+  price_per_megapixel: 0  # credits per output megapixel (SPEC §7)
+```
+
+and on a quant, next to `artifact_url` / `parts` / `mmproj`:
+
+```yaml
+files:
+  - {role: voices, url: …, sha256: …, size_bytes: …}
+```
+
+Rules the validator enforces:
+
+- `kind` agrees with the `embeddings` / `decision` booleans (which stay);
+  `speech` and `image` models set neither.
+- A `speech` or `image` model has `price_in_per_mtok` and
+  `price_out_per_mtok` of 0 and the unit price of its kind; the unit
+  price equals the SPEC §7 row for that model.
+- Its main artifact and `files` need not be GGUF (`.gguf`,
+  `.safetensors`, `.onnx`, `.bin`); every file is pinned by sha256 all
+  the same.
+- `min_vram_mb` and `min_ram_mb` are the loaded footprint, measured.
+- `fingerprint_set_id` and `tok_s_estimates` are not required (no
+  fingerprints, no tok/s for these kinds); `context_length` is 0.
+
+`GET /v1/models` (gateway and daemon) reports `kind` and, for these
+models, `voices` / `formats` or `sizes` / `default_size`, so a client can
+build a valid request from the list alone.
+
 ## Usage and billing
 
 `Usage` gains `input_characters`, `output_audio_ms` (speech) and
