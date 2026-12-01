@@ -247,9 +247,10 @@ job. Every node is first-party today. How outside nodes are verified
 embedding comparison) is designed before outside nodes serve these
 kinds, and will be its own note.
 
-What still applies: dispatch failures, the rejection guard, the
-synthetic health canary (a tiny request per model, pass or fail on
-whether a well-formed file comes back).
+What still applies: dispatch failures and the rejection guard. The
+synthetic health canary skips speech and image models in this change; a
+tiny request per model that passes when a well-formed file comes back is
+the natural next step and needs nothing new on the wire.
 
 ## Compatibility
 
