@@ -77,8 +77,8 @@ local API, with the same validation on both.
 - `response_format`: `b64_json` (the default here). `url` is
   `400 unsupported_response_format`: nothing on the mesh hosts files.
 - `seed` (extension): the generation seed, 1 to 2^53 - 1 (it has to
-  survive JSON). Omitted or 0, the gateway picks one in that range.
-  Either way the response says which was used.
+  survive JSON); larger is `400 invalid_seed`. Omitted or 0, the gateway
+  picks one in that range. Either way the response says which was used.
 - `negative_prompt` (extension), `output_format`: `png` (default) or
   `jpeg`.
 - Steps and guidance are the model's catalog values and cannot be set:
@@ -143,9 +143,24 @@ mirror `MediaChunk`; every data chunk and the last chunk name the node
 of the input ends the stream with `InvalidArgument`.
 
 The response's `Content-Type` is the one of the format the customer
-asked for, never whatever a node put in `mime`. A failure after audio
-has started to go out aborts the connection, so the customer never
-takes a short file for a whole one; such a request is not billed.
+asked for, never whatever a node put in `mime`. A failure on the mesh
+side after audio has started to go out aborts the connection, so the
+customer never takes a short file for a whole one; such a request is
+not billed.
+
+A customer who stops reading is the customer's doing, not the mesh's:
+
+- The gateway gives each write to the customer a deadline. A customer
+  who does not take the bytes is dropped, the request is cancelled at
+  the node, and the node is not blamed. Time the coordinator spends
+  waiting to hand a piece on is never counted as the node's silence.
+- A customer who leaves, or is dropped, after audio has started is
+  billed for the request in full: the price was fixed by what was asked
+  for, and the node did the work. Before any audio, nothing is billed.
+
+Bounds on what a node may send, enforced by the coordinator and the
+gateway: a piece over 256 KiB fails the dispatch; a speech file is
+capped at 64 MiB and an image at what its pixel count can need.
 
 The gateway relays speech pieces to the customer as they arrive, and
 collects an image to build its JSON. Once a data piece has been relayed
@@ -160,7 +175,11 @@ as life:
 - first sign of life (dispatch accepted, then a data or progress chunk):
   `first_token_timeout_ms`;
 - silence between chunks, data or progress: `dispatch_timeout_ms`;
-- the whole answer: `generation_timeout_ms`.
+- the whole answer: `generation_timeout_ms`. A request that reaches it
+  with no data relayed (progress only) ends there: it is not retried on
+  another node with a fresh clock, and it counts as a failed dispatch
+  for the node, since progress without a result for that long is a
+  runtime that hung.
 
 ## Models and runtimes
 
@@ -254,6 +273,12 @@ counterpart here.
 - Image: per image, by output megapixels (`width × height / 1e6`).
 - The node's share is the payout share of the model's `payout_class`
   row, with the reputation multiplier, exactly as for tokens.
+
+A request is admitted only when the balance (and the budget) covers its
+price, which is known before routing; a balance that is positive but
+short is `402`, as when it is empty. Catalog unit prices are USD and may
+be fractional; the control plane converts them to credits when it loads
+the catalog.
 
 The rates, and whether the batch and surge multipliers apply, are
 teraflock/docs#48 and land in SPEC §7 before any catalog entry carries a
