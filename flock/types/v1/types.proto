@@ -71,8 +71,9 @@ message ArtifactPart {
 // upstream basename.
 message ArtifactFile {
   // What the runtime uses the file for. The vocabulary is the runtime
-  // adapter's (design note 2026-11-30-media-output): "voices"; "vae",
-  // "text_encoder", "text_encoder_2", "llm" for image models.
+  // adapter's own slot names (design note 2026-11-30-media-output):
+  // "voices" for speech; "vae", "llm", "clip_l", "clip_g", "t5xxl" for
+  // image models.
   string role = 1;
   string url = 2;
   string sha256 = 3;

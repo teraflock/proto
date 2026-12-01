@@ -734,8 +734,9 @@ func (x *ArtifactPart) GetSizeBytes() uint64 {
 type ArtifactFile struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// What the runtime uses the file for. The vocabulary is the runtime
-	// adapter's (design note 2026-11-30-media-output): "voices"; "vae",
-	// "text_encoder", "text_encoder_2", "llm" for image models.
+	// adapter's own slot names (design note 2026-11-30-media-output):
+	// "voices" for speech; "vae", "llm", "clip_l", "clip_g", "t5xxl" for
+	// image models.
 	Role          string `protobuf:"bytes,1,opt,name=role,proto3" json:"role,omitempty"`
 	Url           string `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
 	Sha256        string `protobuf:"bytes,3,opt,name=sha256,proto3" json:"sha256,omitempty"`

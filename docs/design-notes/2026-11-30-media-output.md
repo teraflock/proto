@@ -156,8 +156,9 @@ as life:
   `llamacpp`. **Open:** the family names for speech and image, set when
   the spikes settle the runtimes.
 - `files` (`ArtifactFile { role, url, sha256, size_bytes }`): the further
-  files a model needs. Roles: `voices` (speech); `vae`, `text_encoder`,
-  `text_encoder_2`, `llm` (image). Verified like every other file, stored
+  files a model needs. Roles are the runtime's own slot names: `voices`
+  (speech); `vae`, `llm`, `clip_l`, `clip_g`, `t5xxl` (image: the VAE and
+  whichever text encoders the model uses). Verified like every other file, stored
   beside the main artifact under their upstream names, not counted in
   `size_bytes` (as `mmproj` is not).
 - For speech and image models `min_vram_mb` / `min_ram_mb` are the loaded
@@ -184,14 +185,14 @@ speech:                 # required when kind is speech, forbidden otherwise
   voices: [af_heart, af_bella, am_adam]
   formats: [wav, pcm]   # what the runtime encodes for this model
   sample_rate: 24000
-  price_per_mchar: 0    # credits per million input characters (SPEC §7)
+  price_per_mchar: 0    # USD per million input characters (SPEC §7), like the token prices
 image:                  # required when kind is image, forbidden otherwise
   sizes: ["512x512", "768x768", "1024x1024"]
   default_size: "1024x1024"
   steps: 4
   guidance: 1.0
   formats: [png, jpeg]
-  price_per_megapixel: 0  # credits per output megapixel (SPEC §7)
+  price_per_megapixel: 0  # USD per output megapixel (SPEC §7)
 ```
 
 and on a quant, next to `artifact_url` / `parts` / `mmproj`:
