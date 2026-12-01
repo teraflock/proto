@@ -199,9 +199,10 @@ as life:
   `llamacpp`. Speech models are served by `llamacpp` itself; image
   models by `sdcpp` (see "Runtimes").
 - `files` (`ArtifactFile { role, url, sha256, size_bytes }`): the further
-  files a model needs. Roles are the runtime's own slot names: `voices`
-  (speech); `vae`, `llm`, `clip_l`, `clip_g`, `t5xxl` (image: the VAE and
-  whichever text encoders the model uses). Verified like every other file, stored
+  files an image model needs. Roles are the image runtime's own slot
+  names: `vae`, `llm`, `clip_l`, `clip_g`, `t5xxl` (the VAE and whichever
+  text encoders the model uses). A speech model has none: its second file
+  is its `mmproj`. Verified like every other file, stored
   beside the main artifact under their upstream names, not counted in
   `size_bytes` (as `mmproj` is not).
 - For speech and image models `min_vram_mb` / `min_ram_mb` are the loaded
@@ -236,17 +237,24 @@ image:                  # required when kind is image, forbidden otherwise
   default_size: "1024x1024"
   steps: 4
   guidance: 1.0           # the classifier-free scale
-  distilled_guidance: 3.5 # optional: guidance-distilled models (FLUX) only
+  distilled_guidance: 3.5 # optional; only for models that take it
   formats: [png, jpeg]
   price_per_megapixel: 0  # USD per output megapixel (SPEC §7)
 ```
 
-and on a quant, next to `artifact_url` / `parts` / `mmproj`:
+and on an image quant, next to `artifact_url`:
 
 ```yaml
 files:
-  - {role: voices, url: …, sha256: …, size_bytes: …}
+  - {role: vae, url: …, sha256: …, size_bytes: …}
+  - {role: llm, url: …, sha256: …, size_bytes: …}
 ```
+
+A speech quant is a GGUF with its `mmproj` (the decoder and voices) and
+no `files`. In the flat catalog a daemon downloads, media models are
+listed under their own top-level key, `media_models`, which daemons from
+before media output do not read; so they never mistake one for a chat
+model.
 
 Rules the validator enforces:
 
