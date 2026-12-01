@@ -22,6 +22,69 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// ModelKind is what a model is served for. UNSPECIFIED is every model
+// from before the field: chat, unless ModelSpec.embeddings or
+// ModelSpec.decision says otherwise.
+type ModelKind int32
+
+const (
+	ModelKind_MODEL_KIND_UNSPECIFIED ModelKind = 0
+	ModelKind_MODEL_KIND_CHAT        ModelKind = 1
+	ModelKind_MODEL_KIND_EMBEDDING   ModelKind = 2
+	ModelKind_MODEL_KIND_DECISION    ModelKind = 3
+	// Text to speech, served for /v1/audio/speech (kind=SPEECH).
+	ModelKind_MODEL_KIND_SPEECH ModelKind = 4
+	// Image generation, served for /v1/images/generations (kind=IMAGE).
+	ModelKind_MODEL_KIND_IMAGE ModelKind = 5
+)
+
+// Enum value maps for ModelKind.
+var (
+	ModelKind_name = map[int32]string{
+		0: "MODEL_KIND_UNSPECIFIED",
+		1: "MODEL_KIND_CHAT",
+		2: "MODEL_KIND_EMBEDDING",
+		3: "MODEL_KIND_DECISION",
+		4: "MODEL_KIND_SPEECH",
+		5: "MODEL_KIND_IMAGE",
+	}
+	ModelKind_value = map[string]int32{
+		"MODEL_KIND_UNSPECIFIED": 0,
+		"MODEL_KIND_CHAT":        1,
+		"MODEL_KIND_EMBEDDING":   2,
+		"MODEL_KIND_DECISION":    3,
+		"MODEL_KIND_SPEECH":      4,
+		"MODEL_KIND_IMAGE":       5,
+	}
+)
+
+func (x ModelKind) Enum() *ModelKind {
+	p := new(ModelKind)
+	*p = x
+	return p
+}
+
+func (x ModelKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ModelKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_flock_types_v1_types_proto_enumTypes[0].Descriptor()
+}
+
+func (ModelKind) Type() protoreflect.EnumType {
+	return &file_flock_types_v1_types_proto_enumTypes[0]
+}
+
+func (x ModelKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ModelKind.Descriptor instead.
+func (ModelKind) EnumDescriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{0}
+}
+
 type RequestKind int32
 
 const (
@@ -32,6 +95,12 @@ const (
 	// Typed decision (TypeSafe "System One" API, /v1/systemone): input is a
 	// DecisionInput, the result a list of DecisionAnswer. Never streamed.
 	RequestKind_REQUEST_KIND_DECISION RequestKind = 4
+	// Text to speech (/v1/audio/speech): input is a SpeechInput, the result
+	// an audio file delivered as MediaChunks.
+	RequestKind_REQUEST_KIND_SPEECH RequestKind = 5
+	// Image generation (/v1/images/generations): input is an ImageInput,
+	// the result an image file delivered as MediaChunks.
+	RequestKind_REQUEST_KIND_IMAGE RequestKind = 6
 )
 
 // Enum value maps for RequestKind.
@@ -42,6 +111,8 @@ var (
 		2: "REQUEST_KIND_COMPLETION",
 		3: "REQUEST_KIND_EMBEDDING",
 		4: "REQUEST_KIND_DECISION",
+		5: "REQUEST_KIND_SPEECH",
+		6: "REQUEST_KIND_IMAGE",
 	}
 	RequestKind_value = map[string]int32{
 		"REQUEST_KIND_UNSPECIFIED": 0,
@@ -49,6 +120,8 @@ var (
 		"REQUEST_KIND_COMPLETION":  2,
 		"REQUEST_KIND_EMBEDDING":   3,
 		"REQUEST_KIND_DECISION":    4,
+		"REQUEST_KIND_SPEECH":      5,
+		"REQUEST_KIND_IMAGE":       6,
 	}
 )
 
@@ -63,11 +136,11 @@ func (x RequestKind) String() string {
 }
 
 func (RequestKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_flock_types_v1_types_proto_enumTypes[0].Descriptor()
+	return file_flock_types_v1_types_proto_enumTypes[1].Descriptor()
 }
 
 func (RequestKind) Type() protoreflect.EnumType {
-	return &file_flock_types_v1_types_proto_enumTypes[0]
+	return &file_flock_types_v1_types_proto_enumTypes[1]
 }
 
 func (x RequestKind) Number() protoreflect.EnumNumber {
@@ -76,7 +149,7 @@ func (x RequestKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RequestKind.Descriptor instead.
 func (RequestKind) EnumDescriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{0}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{1}
 }
 
 type DecisionQuestionType int32
@@ -118,11 +191,11 @@ func (x DecisionQuestionType) String() string {
 }
 
 func (DecisionQuestionType) Descriptor() protoreflect.EnumDescriptor {
-	return file_flock_types_v1_types_proto_enumTypes[1].Descriptor()
+	return file_flock_types_v1_types_proto_enumTypes[2].Descriptor()
 }
 
 func (DecisionQuestionType) Type() protoreflect.EnumType {
-	return &file_flock_types_v1_types_proto_enumTypes[1]
+	return &file_flock_types_v1_types_proto_enumTypes[2]
 }
 
 func (x DecisionQuestionType) Number() protoreflect.EnumNumber {
@@ -131,7 +204,7 @@ func (x DecisionQuestionType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DecisionQuestionType.Descriptor instead.
 func (DecisionQuestionType) EnumDescriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{1}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{2}
 }
 
 // Privacy tier per SPEC §2.1.
@@ -171,11 +244,11 @@ func (x Tier) String() string {
 }
 
 func (Tier) Descriptor() protoreflect.EnumDescriptor {
-	return file_flock_types_v1_types_proto_enumTypes[2].Descriptor()
+	return file_flock_types_v1_types_proto_enumTypes[3].Descriptor()
 }
 
 func (Tier) Type() protoreflect.EnumType {
-	return &file_flock_types_v1_types_proto_enumTypes[2]
+	return &file_flock_types_v1_types_proto_enumTypes[3]
 }
 
 func (x Tier) Number() protoreflect.EnumNumber {
@@ -184,7 +257,7 @@ func (x Tier) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Tier.Descriptor instead.
 func (Tier) EnumDescriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{2}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{3}
 }
 
 type FinishReason int32
@@ -229,11 +302,11 @@ func (x FinishReason) String() string {
 }
 
 func (FinishReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_flock_types_v1_types_proto_enumTypes[3].Descriptor()
+	return file_flock_types_v1_types_proto_enumTypes[4].Descriptor()
 }
 
 func (FinishReason) Type() protoreflect.EnumType {
-	return &file_flock_types_v1_types_proto_enumTypes[3]
+	return &file_flock_types_v1_types_proto_enumTypes[4]
 }
 
 func (x FinishReason) Number() protoreflect.EnumNumber {
@@ -242,7 +315,7 @@ func (x FinishReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FinishReason.Descriptor instead.
 func (FinishReason) EnumDescriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{3}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{4}
 }
 
 // NodeState as reported in heartbeats.
@@ -286,11 +359,11 @@ func (x NodeState) String() string {
 }
 
 func (NodeState) Descriptor() protoreflect.EnumDescriptor {
-	return file_flock_types_v1_types_proto_enumTypes[4].Descriptor()
+	return file_flock_types_v1_types_proto_enumTypes[5].Descriptor()
 }
 
 func (NodeState) Type() protoreflect.EnumType {
-	return &file_flock_types_v1_types_proto_enumTypes[4]
+	return &file_flock_types_v1_types_proto_enumTypes[5]
 }
 
 func (x NodeState) Number() protoreflect.EnumNumber {
@@ -299,7 +372,7 @@ func (x NodeState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use NodeState.Descriptor instead.
 func (NodeState) EnumDescriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{4}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{5}
 }
 
 // GpuInfo describes a single accelerator visible to the daemon.
@@ -404,11 +477,21 @@ type CapabilityProfile struct {
 	BandwidthDownMbps float64                `protobuf:"fixed64,8,opt,name=bandwidth_down_mbps,json=bandwidthDownMbps,proto3" json:"bandwidth_down_mbps,omitempty"`
 	BandwidthUpMbps   float64                `protobuf:"fixed64,9,opt,name=bandwidth_up_mbps,json=bandwidthUpMbps,proto3" json:"bandwidth_up_mbps,omitempty"`
 	DaemonVersion     string                 `protobuf:"bytes,10,opt,name=daemon_version,json=daemonVersion,proto3" json:"daemon_version,omitempty"`
-	// Pinned llama.cpp (or other) runtime artifact identifier; part of the
-	// fingerprint trust tuple (model_sha, quant, runtime_build_id).
+	// Pinned llama.cpp runtime artifact identifier; part of the fingerprint
+	// trust tuple (model_sha, quant, runtime_build_id). It stays the
+	// llama.cpp build for every daemon; the other runtime families a node
+	// can run are in `runtimes`.
 	RuntimeBuildId string `protobuf:"bytes,11,opt,name=runtime_build_id,json=runtimeBuildId,proto3" json:"runtime_build_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Every runtime family this node can run on its lane, with the build it
+	// would use: the llama.cpp one again, plus one entry per other family
+	// (speech, image generation) whose manifest has an artifact for this
+	// os/arch/accelerator. A model is placed on, and a request routed to, a
+	// node only when its ModelSpec.runtime is listed here. Empty from a
+	// daemon that predates the field: it runs llama.cpp only (design note
+	// 2026-11-30-media-output).
+	Runtimes      []*RuntimeBuild `protobuf:"bytes,12,rep,name=runtimes,proto3" json:"runtimes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CapabilityProfile) Reset() {
@@ -518,6 +601,67 @@ func (x *CapabilityProfile) GetRuntimeBuildId() string {
 	return ""
 }
 
+func (x *CapabilityProfile) GetRuntimes() []*RuntimeBuild {
+	if x != nil {
+		return x.Runtimes
+	}
+	return nil
+}
+
+// RuntimeBuild names one runtime family a node can run and the pinned
+// build of it.
+type RuntimeBuild struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Runtime       string                 `protobuf:"bytes,1,opt,name=runtime,proto3" json:"runtime,omitempty"`                // family, as in ModelSpec.runtime: "llamacpp", ...
+	BuildId       string                 `protobuf:"bytes,2,opt,name=build_id,json=buildId,proto3" json:"build_id,omitempty"` // that family's runtime_build_id
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RuntimeBuild) Reset() {
+	*x = RuntimeBuild{}
+	mi := &file_flock_types_v1_types_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RuntimeBuild) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RuntimeBuild) ProtoMessage() {}
+
+func (x *RuntimeBuild) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_types_v1_types_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RuntimeBuild.ProtoReflect.Descriptor instead.
+func (*RuntimeBuild) Descriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *RuntimeBuild) GetRuntime() string {
+	if x != nil {
+		return x.Runtime
+	}
+	return ""
+}
+
+func (x *RuntimeBuild) GetBuildId() string {
+	if x != nil {
+		return x.BuildId
+	}
+	return ""
+}
+
 // ArtifactPart is one pinned file of a multi-file model artifact: a shard
 // of a sharded GGUF, or a sidecar such as the vision projector. The daemon
 // verifies sha256 per part before serving (SPEC §6), exactly as it does for
@@ -533,7 +677,7 @@ type ArtifactPart struct {
 
 func (x *ArtifactPart) Reset() {
 	*x = ArtifactPart{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[2]
+	mi := &file_flock_types_v1_types_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -545,7 +689,7 @@ func (x *ArtifactPart) String() string {
 func (*ArtifactPart) ProtoMessage() {}
 
 func (x *ArtifactPart) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[2]
+	mi := &file_flock_types_v1_types_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -558,7 +702,7 @@ func (x *ArtifactPart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactPart.ProtoReflect.Descriptor instead.
 func (*ArtifactPart) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{2}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ArtifactPart) GetUrl() string {
@@ -576,6 +720,82 @@ func (x *ArtifactPart) GetSha256() string {
 }
 
 func (x *ArtifactPart) GetSizeBytes() uint64 {
+	if x != nil {
+		return x.SizeBytes
+	}
+	return 0
+}
+
+// ArtifactFile is one more pinned file a model needs next to its main
+// artifact, with the role it plays for the runtime: the voice pack of a
+// speech model, the VAE and the text encoders of an image model. Verified
+// like every other file; stored beside the main artifact under its
+// upstream basename.
+type ArtifactFile struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What the runtime uses the file for. The vocabulary is the runtime
+	// adapter's (design note 2026-11-30-media-output): "voices"; "vae",
+	// "text_encoder", "text_encoder_2", "llm" for image models.
+	Role          string `protobuf:"bytes,1,opt,name=role,proto3" json:"role,omitempty"`
+	Url           string `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	Sha256        string `protobuf:"bytes,3,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	SizeBytes     uint64 `protobuf:"varint,4,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ArtifactFile) Reset() {
+	*x = ArtifactFile{}
+	mi := &file_flock_types_v1_types_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ArtifactFile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ArtifactFile) ProtoMessage() {}
+
+func (x *ArtifactFile) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_types_v1_types_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ArtifactFile.ProtoReflect.Descriptor instead.
+func (*ArtifactFile) Descriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ArtifactFile) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+func (x *ArtifactFile) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *ArtifactFile) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
+func (x *ArtifactFile) GetSizeBytes() uint64 {
 	if x != nil {
 		return x.SizeBytes
 	}
@@ -626,14 +846,28 @@ type ModelSpec struct {
 	// generates no tokens. Mutually exclusive with embeddings. A daemon that
 	// predates this field cannot serve such a model; placement gates on
 	// CapabilityProfile.daemon_version (design note 2026-10-03).
-	Decision      bool `protobuf:"varint,16,opt,name=decision,proto3" json:"decision,omitempty"`
+	Decision bool `protobuf:"varint,16,opt,name=decision,proto3" json:"decision,omitempty"`
+	// What the model is served for. Set for every model by a control plane
+	// that knows the field (and consistent with `embeddings` / `decision`,
+	// which stay for daemons that predate it). SPEECH and IMAGE models are
+	// only ever sent to daemons that understand them.
+	Kind ModelKind `protobuf:"varint,17,opt,name=kind,proto3,enum=flock.types.v1.ModelKind" json:"kind,omitempty"`
+	// The runtime family that serves the model; "" is "llamacpp". A daemon
+	// loads the model with that family's adapter and refuses an assignment
+	// for a family it does not have.
+	Runtime string `protobuf:"bytes,18,opt,name=runtime,proto3" json:"runtime,omitempty"`
+	// Further files the model needs, by role (voices; VAE, text encoders).
+	// Not counted in size_bytes, like mmproj. For SPEECH and IMAGE models
+	// min_vram_mb / min_ram_mb are the loaded footprint the catalog
+	// declares: nothing is derived from params_b or context_length.
+	Files         []*ArtifactFile `protobuf:"bytes,19,rep,name=files,proto3" json:"files,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ModelSpec) Reset() {
 	*x = ModelSpec{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[3]
+	mi := &file_flock_types_v1_types_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -645,7 +879,7 @@ func (x *ModelSpec) String() string {
 func (*ModelSpec) ProtoMessage() {}
 
 func (x *ModelSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[3]
+	mi := &file_flock_types_v1_types_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -658,7 +892,7 @@ func (x *ModelSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelSpec.ProtoReflect.Descriptor instead.
 func (*ModelSpec) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{3}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ModelSpec) GetId() string {
@@ -773,6 +1007,27 @@ func (x *ModelSpec) GetDecision() bool {
 	return false
 }
 
+func (x *ModelSpec) GetKind() ModelKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ModelKind_MODEL_KIND_UNSPECIFIED
+}
+
+func (x *ModelSpec) GetRuntime() string {
+	if x != nil {
+		return x.Runtime
+	}
+	return ""
+}
+
+func (x *ModelSpec) GetFiles() []*ArtifactFile {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
 // ResourceBudget is the operator-configured ceiling the governor enforces.
 type ResourceBudget struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
@@ -790,7 +1045,7 @@ type ResourceBudget struct {
 
 func (x *ResourceBudget) Reset() {
 	*x = ResourceBudget{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[4]
+	mi := &file_flock_types_v1_types_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -802,7 +1057,7 @@ func (x *ResourceBudget) String() string {
 func (*ResourceBudget) ProtoMessage() {}
 
 func (x *ResourceBudget) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[4]
+	mi := &file_flock_types_v1_types_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -815,7 +1070,7 @@ func (x *ResourceBudget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceBudget.ProtoReflect.Descriptor instead.
 func (*ResourceBudget) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{4}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ResourceBudget) GetMaxVramPercent() uint32 {
@@ -897,7 +1152,7 @@ type GenerationParams struct {
 
 func (x *GenerationParams) Reset() {
 	*x = GenerationParams{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[5]
+	mi := &file_flock_types_v1_types_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -909,7 +1164,7 @@ func (x *GenerationParams) String() string {
 func (*GenerationParams) ProtoMessage() {}
 
 func (x *GenerationParams) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[5]
+	mi := &file_flock_types_v1_types_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -922,7 +1177,7 @@ func (x *GenerationParams) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerationParams.ProtoReflect.Descriptor instead.
 func (*GenerationParams) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{5}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GenerationParams) GetSeed() uint64 {
@@ -1003,7 +1258,7 @@ type ChatMessage struct {
 
 func (x *ChatMessage) Reset() {
 	*x = ChatMessage{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[6]
+	mi := &file_flock_types_v1_types_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1015,7 +1270,7 @@ func (x *ChatMessage) String() string {
 func (*ChatMessage) ProtoMessage() {}
 
 func (x *ChatMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[6]
+	mi := &file_flock_types_v1_types_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1028,7 +1283,7 @@ func (x *ChatMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChatMessage.ProtoReflect.Descriptor instead.
 func (*ChatMessage) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{6}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ChatMessage) GetRole() string {
@@ -1066,7 +1321,7 @@ type ContentPart struct {
 
 func (x *ContentPart) Reset() {
 	*x = ContentPart{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[7]
+	mi := &file_flock_types_v1_types_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1078,7 +1333,7 @@ func (x *ContentPart) String() string {
 func (*ContentPart) ProtoMessage() {}
 
 func (x *ContentPart) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[7]
+	mi := &file_flock_types_v1_types_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1091,7 +1346,7 @@ func (x *ContentPart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContentPart.ProtoReflect.Descriptor instead.
 func (*ContentPart) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{7}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ContentPart) GetPart() isContentPart_Part {
@@ -1154,7 +1409,7 @@ type ImagePart struct {
 
 func (x *ImagePart) Reset() {
 	*x = ImagePart{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[8]
+	mi := &file_flock_types_v1_types_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1166,7 +1421,7 @@ func (x *ImagePart) String() string {
 func (*ImagePart) ProtoMessage() {}
 
 func (x *ImagePart) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[8]
+	mi := &file_flock_types_v1_types_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1179,7 +1434,7 @@ func (x *ImagePart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImagePart.ProtoReflect.Descriptor instead.
 func (*ImagePart) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{8}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ImagePart) GetData() []byte {
@@ -1210,6 +1465,269 @@ func (x *ImagePart) GetHeight() uint32 {
 	return 0
 }
 
+// SpeechInput is one text-to-speech request.
+type SpeechInput struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The text to speak, as the customer sent it (UTF-8). It is what the
+	// request is billed on: its length in Unicode code points.
+	Text string `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	// A voice id from the model's catalog entry ("af_heart").
+	Voice string `protobuf:"bytes,2,opt,name=voice,proto3" json:"voice,omitempty"`
+	// The audio container to return: "wav", "pcm" (16-bit little-endian
+	// mono at the model's sample rate), "mp3", "opus", "flac". The gateway
+	// only asks for a format the model's catalog entry lists.
+	Format string `protobuf:"bytes,3,opt,name=format,proto3" json:"format,omitempty"`
+	// Speaking rate, 1.0 = the voice's own. Never 0 on the wire.
+	Speed float64 `protobuf:"fixed64,4,opt,name=speed,proto3" json:"speed,omitempty"`
+	// Optional BCP-47 language of the text when the voice does not settle
+	// it; "" lets the runtime take it from the voice.
+	Language      string `protobuf:"bytes,5,opt,name=language,proto3" json:"language,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SpeechInput) Reset() {
+	*x = SpeechInput{}
+	mi := &file_flock_types_v1_types_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SpeechInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SpeechInput) ProtoMessage() {}
+
+func (x *SpeechInput) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_types_v1_types_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SpeechInput.ProtoReflect.Descriptor instead.
+func (*SpeechInput) Descriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *SpeechInput) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *SpeechInput) GetVoice() string {
+	if x != nil {
+		return x.Voice
+	}
+	return ""
+}
+
+func (x *SpeechInput) GetFormat() string {
+	if x != nil {
+		return x.Format
+	}
+	return ""
+}
+
+func (x *SpeechInput) GetSpeed() float64 {
+	if x != nil {
+		return x.Speed
+	}
+	return 0
+}
+
+func (x *SpeechInput) GetLanguage() string {
+	if x != nil {
+		return x.Language
+	}
+	return ""
+}
+
+// ImageInput is one image-generation request, for one image.
+type ImageInput struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Prompt         string                 `protobuf:"bytes,1,opt,name=prompt,proto3" json:"prompt,omitempty"`
+	NegativePrompt string                 `protobuf:"bytes,2,opt,name=negative_prompt,json=negativePrompt,proto3" json:"negative_prompt,omitempty"` // "" = none
+	// Output size in pixels: one of the sizes the model's catalog entry
+	// allows. It is what the request is billed on.
+	Width  uint32 `protobuf:"varint,3,opt,name=width,proto3" json:"width,omitempty"`
+	Height uint32 `protobuf:"varint,4,opt,name=height,proto3" json:"height,omitempty"`
+	// Denoising steps and guidance scale: the model's catalog values. A
+	// customer cannot change them (the price assumes them).
+	Steps    uint32  `protobuf:"varint,5,opt,name=steps,proto3" json:"steps,omitempty"`
+	Guidance float64 `protobuf:"fixed64,6,opt,name=guidance,proto3" json:"guidance,omitempty"`
+	// Seed of the generation. Never 0 on the wire: the gateway picks one
+	// when the customer gave none, and returns it.
+	Seed uint64 `protobuf:"varint,7,opt,name=seed,proto3" json:"seed,omitempty"`
+	// The file format to return: "png" or "jpeg".
+	Format        string `protobuf:"bytes,8,opt,name=format,proto3" json:"format,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImageInput) Reset() {
+	*x = ImageInput{}
+	mi := &file_flock_types_v1_types_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImageInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImageInput) ProtoMessage() {}
+
+func (x *ImageInput) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_types_v1_types_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImageInput.ProtoReflect.Descriptor instead.
+func (*ImageInput) Descriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ImageInput) GetPrompt() string {
+	if x != nil {
+		return x.Prompt
+	}
+	return ""
+}
+
+func (x *ImageInput) GetNegativePrompt() string {
+	if x != nil {
+		return x.NegativePrompt
+	}
+	return ""
+}
+
+func (x *ImageInput) GetWidth() uint32 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *ImageInput) GetHeight() uint32 {
+	if x != nil {
+		return x.Height
+	}
+	return 0
+}
+
+func (x *ImageInput) GetSteps() uint32 {
+	if x != nil {
+		return x.Steps
+	}
+	return 0
+}
+
+func (x *ImageInput) GetGuidance() float64 {
+	if x != nil {
+		return x.Guidance
+	}
+	return 0
+}
+
+func (x *ImageInput) GetSeed() uint64 {
+	if x != nil {
+		return x.Seed
+	}
+	return 0
+}
+
+func (x *ImageInput) GetFormat() string {
+	if x != nil {
+		return x.Format
+	}
+	return ""
+}
+
+// MediaInfo describes one output file, where the runtime knows it.
+type MediaInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Width         uint32                 `protobuf:"varint,1,opt,name=width,proto3" json:"width,omitempty"` // image: pixels
+	Height        uint32                 `protobuf:"varint,2,opt,name=height,proto3" json:"height,omitempty"`
+	DurationMs    uint32                 `protobuf:"varint,3,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"` // audio: length of the whole file, when known
+	SampleRate    uint32                 `protobuf:"varint,4,opt,name=sample_rate,json=sampleRate,proto3" json:"sample_rate,omitempty"` // audio: Hz
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MediaInfo) Reset() {
+	*x = MediaInfo{}
+	mi := &file_flock_types_v1_types_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MediaInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MediaInfo) ProtoMessage() {}
+
+func (x *MediaInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_types_v1_types_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MediaInfo.ProtoReflect.Descriptor instead.
+func (*MediaInfo) Descriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *MediaInfo) GetWidth() uint32 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *MediaInfo) GetHeight() uint32 {
+	if x != nil {
+		return x.Height
+	}
+	return 0
+}
+
+func (x *MediaInfo) GetDurationMs() uint32 {
+	if x != nil {
+		return x.DurationMs
+	}
+	return 0
+}
+
+func (x *MediaInfo) GetSampleRate() uint32 {
+	if x != nil {
+		return x.SampleRate
+	}
+	return 0
+}
+
 type DecisionOption struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// choice: the customer's option key. score: the level index as a decimal
@@ -1225,7 +1743,7 @@ type DecisionOption struct {
 
 func (x *DecisionOption) Reset() {
 	*x = DecisionOption{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[9]
+	mi := &file_flock_types_v1_types_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1237,7 +1755,7 @@ func (x *DecisionOption) String() string {
 func (*DecisionOption) ProtoMessage() {}
 
 func (x *DecisionOption) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[9]
+	mi := &file_flock_types_v1_types_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1250,7 +1768,7 @@ func (x *DecisionOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionOption.ProtoReflect.Descriptor instead.
 func (*DecisionOption) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{9}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DecisionOption) GetKey() string {
@@ -1281,7 +1799,7 @@ type DecisionQuestion struct {
 
 func (x *DecisionQuestion) Reset() {
 	*x = DecisionQuestion{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[10]
+	mi := &file_flock_types_v1_types_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1293,7 +1811,7 @@ func (x *DecisionQuestion) String() string {
 func (*DecisionQuestion) ProtoMessage() {}
 
 func (x *DecisionQuestion) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[10]
+	mi := &file_flock_types_v1_types_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1306,7 +1824,7 @@ func (x *DecisionQuestion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionQuestion.ProtoReflect.Descriptor instead.
 func (*DecisionQuestion) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{10}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *DecisionQuestion) GetId() string {
@@ -1348,7 +1866,7 @@ type DecisionInput struct {
 
 func (x *DecisionInput) Reset() {
 	*x = DecisionInput{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[11]
+	mi := &file_flock_types_v1_types_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1360,7 +1878,7 @@ func (x *DecisionInput) String() string {
 func (*DecisionInput) ProtoMessage() {}
 
 func (x *DecisionInput) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[11]
+	mi := &file_flock_types_v1_types_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1373,7 +1891,7 @@ func (x *DecisionInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionInput.ProtoReflect.Descriptor instead.
 func (*DecisionInput) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{11}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DecisionInput) GetStateJson() string {
@@ -1400,7 +1918,7 @@ type DecisionProbability struct {
 
 func (x *DecisionProbability) Reset() {
 	*x = DecisionProbability{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[12]
+	mi := &file_flock_types_v1_types_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1412,7 +1930,7 @@ func (x *DecisionProbability) String() string {
 func (*DecisionProbability) ProtoMessage() {}
 
 func (x *DecisionProbability) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[12]
+	mi := &file_flock_types_v1_types_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1425,7 +1943,7 @@ func (x *DecisionProbability) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionProbability.ProtoReflect.Descriptor instead.
 func (*DecisionProbability) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{12}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *DecisionProbability) GetKey() string {
@@ -1460,7 +1978,7 @@ type DecisionAnswer struct {
 
 func (x *DecisionAnswer) Reset() {
 	*x = DecisionAnswer{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[13]
+	mi := &file_flock_types_v1_types_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1472,7 +1990,7 @@ func (x *DecisionAnswer) String() string {
 func (*DecisionAnswer) ProtoMessage() {}
 
 func (x *DecisionAnswer) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[13]
+	mi := &file_flock_types_v1_types_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1485,7 +2003,7 @@ func (x *DecisionAnswer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionAnswer.ProtoReflect.Descriptor instead.
 func (*DecisionAnswer) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{13}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DecisionAnswer) GetQuestionId() string {
@@ -1541,13 +2059,26 @@ type Usage struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	PromptTokens     uint32                 `protobuf:"varint,1,opt,name=prompt_tokens,json=promptTokens,proto3" json:"prompt_tokens,omitempty"`
 	CompletionTokens uint32                 `protobuf:"varint,2,opt,name=completion_tokens,json=completionTokens,proto3" json:"completion_tokens,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Units of the kinds that are not metered in tokens; zero for every
+	// other kind. The control plane computes the billable ones itself from
+	// the request (it has the text and the size), so a node's report of
+	// them is a cross-check and never the basis of a charge (design note
+	// 2026-11-30-media-output).
+	//
+	// kind=SPEECH: Unicode code points of SpeechInput.text.
+	InputCharacters uint32 `protobuf:"varint,3,opt,name=input_characters,json=inputCharacters,proto3" json:"input_characters,omitempty"`
+	// kind=SPEECH: milliseconds of audio produced.
+	OutputAudioMs uint32 `protobuf:"varint,4,opt,name=output_audio_ms,json=outputAudioMs,proto3" json:"output_audio_ms,omitempty"`
+	// kind=IMAGE: images produced, and their pixels (width x height, summed).
+	OutputImages  uint32 `protobuf:"varint,5,opt,name=output_images,json=outputImages,proto3" json:"output_images,omitempty"`
+	OutputPixels  uint64 `protobuf:"varint,6,opt,name=output_pixels,json=outputPixels,proto3" json:"output_pixels,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Usage) Reset() {
 	*x = Usage{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[14]
+	mi := &file_flock_types_v1_types_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1559,7 +2090,7 @@ func (x *Usage) String() string {
 func (*Usage) ProtoMessage() {}
 
 func (x *Usage) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[14]
+	mi := &file_flock_types_v1_types_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1572,7 +2103,7 @@ func (x *Usage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Usage.ProtoReflect.Descriptor instead.
 func (*Usage) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{14}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Usage) GetPromptTokens() uint32 {
@@ -1585,6 +2116,34 @@ func (x *Usage) GetPromptTokens() uint32 {
 func (x *Usage) GetCompletionTokens() uint32 {
 	if x != nil {
 		return x.CompletionTokens
+	}
+	return 0
+}
+
+func (x *Usage) GetInputCharacters() uint32 {
+	if x != nil {
+		return x.InputCharacters
+	}
+	return 0
+}
+
+func (x *Usage) GetOutputAudioMs() uint32 {
+	if x != nil {
+		return x.OutputAudioMs
+	}
+	return 0
+}
+
+func (x *Usage) GetOutputImages() uint32 {
+	if x != nil {
+		return x.OutputImages
+	}
+	return 0
+}
+
+func (x *Usage) GetOutputPixels() uint64 {
+	if x != nil {
+		return x.OutputPixels
 	}
 	return 0
 }
@@ -1625,7 +2184,7 @@ type ModelState struct {
 
 func (x *ModelState) Reset() {
 	*x = ModelState{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[15]
+	mi := &file_flock_types_v1_types_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1637,7 +2196,7 @@ func (x *ModelState) String() string {
 func (*ModelState) ProtoMessage() {}
 
 func (x *ModelState) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[15]
+	mi := &file_flock_types_v1_types_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1650,7 +2209,7 @@ func (x *ModelState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelState.ProtoReflect.Descriptor instead.
 func (*ModelState) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{15}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ModelState) GetModelId() string {
@@ -1706,7 +2265,7 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\avram_mb\x18\x03 \x01(\x04R\x06vramMb\x12%\n" +
 	"\x0edriver_version\x18\x04 \x01(\tR\rdriverVersion\x12%\n" +
 	"\x0eunified_memory\x18\x05 \x01(\bR\runifiedMemory\x12\x14\n" +
-	"\x05accel\x18\x06 \x01(\tR\x05accel\"\x99\x03\n" +
+	"\x05accel\x18\x06 \x01(\tR\x05accel\"\xd3\x03\n" +
 	"\x11CapabilityProfile\x12\x0e\n" +
 	"\x02os\x18\x01 \x01(\tR\x02os\x12\x12\n" +
 	"\x04arch\x18\x02 \x01(\tR\x04arch\x12+\n" +
@@ -1720,12 +2279,22 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\x11bandwidth_up_mbps\x18\t \x01(\x01R\x0fbandwidthUpMbps\x12%\n" +
 	"\x0edaemon_version\x18\n" +
 	" \x01(\tR\rdaemonVersion\x12(\n" +
-	"\x10runtime_build_id\x18\v \x01(\tR\x0eruntimeBuildId\"W\n" +
+	"\x10runtime_build_id\x18\v \x01(\tR\x0eruntimeBuildId\x128\n" +
+	"\bruntimes\x18\f \x03(\v2\x1c.flock.types.v1.RuntimeBuildR\bruntimes\"C\n" +
+	"\fRuntimeBuild\x12\x18\n" +
+	"\aruntime\x18\x01 \x01(\tR\aruntime\x12\x19\n" +
+	"\bbuild_id\x18\x02 \x01(\tR\abuildId\"W\n" +
 	"\fArtifactPart\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x16\n" +
 	"\x06sha256\x18\x02 \x01(\tR\x06sha256\x12\x1d\n" +
 	"\n" +
-	"size_bytes\x18\x03 \x01(\x04R\tsizeBytes\"\x86\x04\n" +
+	"size_bytes\x18\x03 \x01(\x04R\tsizeBytes\"k\n" +
+	"\fArtifactFile\x12\x12\n" +
+	"\x04role\x18\x01 \x01(\tR\x04role\x12\x10\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url\x12\x16\n" +
+	"\x06sha256\x18\x03 \x01(\tR\x06sha256\x12\x1d\n" +
+	"\n" +
+	"size_bytes\x18\x04 \x01(\x04R\tsizeBytes\"\x83\x05\n" +
 	"\tModelSpec\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06family\x18\x02 \x01(\tR\x06family\x12\x19\n" +
@@ -1747,7 +2316,10 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"embeddings\x122\n" +
 	"\x05parts\x18\x0e \x03(\v2\x1c.flock.types.v1.ArtifactPartR\x05parts\x124\n" +
 	"\x06mmproj\x18\x0f \x01(\v2\x1c.flock.types.v1.ArtifactPartR\x06mmproj\x12\x1a\n" +
-	"\bdecision\x18\x10 \x01(\bR\bdecision\"\xa7\x02\n" +
+	"\bdecision\x18\x10 \x01(\bR\bdecision\x12-\n" +
+	"\x04kind\x18\x11 \x01(\x0e2\x19.flock.types.v1.ModelKindR\x04kind\x12\x18\n" +
+	"\aruntime\x18\x12 \x01(\tR\aruntime\x122\n" +
+	"\x05files\x18\x13 \x03(\v2\x1c.flock.types.v1.ArtifactFileR\x05files\"\xa7\x02\n" +
 	"\x0eResourceBudget\x12(\n" +
 	"\x10max_vram_percent\x18\x01 \x01(\rR\x0emaxVramPercent\x12\x1c\n" +
 	"\n" +
@@ -1779,7 +2351,30 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\x04data\x18\x01 \x01(\fR\x04data\x12\x12\n" +
 	"\x04mime\x18\x02 \x01(\tR\x04mime\x12\x14\n" +
 	"\x05width\x18\x03 \x01(\rR\x05width\x12\x16\n" +
-	"\x06height\x18\x04 \x01(\rR\x06height\"M\n" +
+	"\x06height\x18\x04 \x01(\rR\x06height\"\x81\x01\n" +
+	"\vSpeechInput\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12\x14\n" +
+	"\x05voice\x18\x02 \x01(\tR\x05voice\x12\x16\n" +
+	"\x06format\x18\x03 \x01(\tR\x06format\x12\x14\n" +
+	"\x05speed\x18\x04 \x01(\x01R\x05speed\x12\x1a\n" +
+	"\blanguage\x18\x05 \x01(\tR\blanguage\"\xd9\x01\n" +
+	"\n" +
+	"ImageInput\x12\x16\n" +
+	"\x06prompt\x18\x01 \x01(\tR\x06prompt\x12'\n" +
+	"\x0fnegative_prompt\x18\x02 \x01(\tR\x0enegativePrompt\x12\x14\n" +
+	"\x05width\x18\x03 \x01(\rR\x05width\x12\x16\n" +
+	"\x06height\x18\x04 \x01(\rR\x06height\x12\x14\n" +
+	"\x05steps\x18\x05 \x01(\rR\x05steps\x12\x1a\n" +
+	"\bguidance\x18\x06 \x01(\x01R\bguidance\x12\x12\n" +
+	"\x04seed\x18\a \x01(\x04R\x04seed\x12\x16\n" +
+	"\x06format\x18\b \x01(\tR\x06format\"{\n" +
+	"\tMediaInfo\x12\x14\n" +
+	"\x05width\x18\x01 \x01(\rR\x05width\x12\x16\n" +
+	"\x06height\x18\x02 \x01(\rR\x06height\x12\x1f\n" +
+	"\vduration_ms\x18\x03 \x01(\rR\n" +
+	"durationMs\x12\x1f\n" +
+	"\vsample_rate\x18\x04 \x01(\rR\n" +
+	"sampleRate\"M\n" +
 	"\x0eDecisionOption\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12)\n" +
 	"\x10description_json\x18\x02 \x01(\tR\x0fdescriptionJson\"\xc3\x01\n" +
@@ -1805,10 +2400,14 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\rprobabilities\x18\x06 \x03(\v2#.flock.types.v1.DecisionProbabilityR\rprobabilities\x12\x1e\n" +
 	"\n" +
 	"confidence\x18\a \x01(\x01R\n" +
-	"confidence\"Y\n" +
+	"confidence\"\xf6\x01\n" +
 	"\x05Usage\x12#\n" +
 	"\rprompt_tokens\x18\x01 \x01(\rR\fpromptTokens\x12+\n" +
-	"\x11completion_tokens\x18\x02 \x01(\rR\x10completionTokens\"\xc7\x01\n" +
+	"\x11completion_tokens\x18\x02 \x01(\rR\x10completionTokens\x12)\n" +
+	"\x10input_characters\x18\x03 \x01(\rR\x0finputCharacters\x12&\n" +
+	"\x0foutput_audio_ms\x18\x04 \x01(\rR\routputAudioMs\x12#\n" +
+	"\routput_images\x18\x05 \x01(\rR\foutputImages\x12#\n" +
+	"\routput_pixels\x18\x06 \x01(\x04R\foutputPixels\"\xc7\x01\n" +
 	"\n" +
 	"ModelState\x12\x19\n" +
 	"\bmodel_id\x18\x01 \x01(\tR\amodelId\x12\x14\n" +
@@ -1817,13 +2416,22 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\x06origin\x18\x04 \x01(\tR\x06origin\x12\x16\n" +
 	"\x06reason\x18\x05 \x01(\tR\x06reason\x12\x1f\n" +
 	"\vimage_input\x18\x06 \x01(\bR\n" +
-	"imageInput*\x96\x01\n" +
+	"imageInput*\x9c\x01\n" +
+	"\tModelKind\x12\x1a\n" +
+	"\x16MODEL_KIND_UNSPECIFIED\x10\x00\x12\x13\n" +
+	"\x0fMODEL_KIND_CHAT\x10\x01\x12\x18\n" +
+	"\x14MODEL_KIND_EMBEDDING\x10\x02\x12\x17\n" +
+	"\x13MODEL_KIND_DECISION\x10\x03\x12\x15\n" +
+	"\x11MODEL_KIND_SPEECH\x10\x04\x12\x14\n" +
+	"\x10MODEL_KIND_IMAGE\x10\x05*\xc7\x01\n" +
 	"\vRequestKind\x12\x1c\n" +
 	"\x18REQUEST_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11REQUEST_KIND_CHAT\x10\x01\x12\x1b\n" +
 	"\x17REQUEST_KIND_COMPLETION\x10\x02\x12\x1a\n" +
 	"\x16REQUEST_KIND_EMBEDDING\x10\x03\x12\x19\n" +
-	"\x15REQUEST_KIND_DECISION\x10\x04*\xa4\x01\n" +
+	"\x15REQUEST_KIND_DECISION\x10\x04\x12\x17\n" +
+	"\x13REQUEST_KIND_SPEECH\x10\x05\x12\x16\n" +
+	"\x12REQUEST_KIND_IMAGE\x10\x06*\xa4\x01\n" +
 	"\x14DecisionQuestionType\x12&\n" +
 	"\"DECISION_QUESTION_TYPE_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dDECISION_QUESTION_TYPE_CHOICE\x10\x01\x12 \n" +
@@ -1859,49 +2467,58 @@ func file_flock_types_v1_types_proto_rawDescGZIP() []byte {
 	return file_flock_types_v1_types_proto_rawDescData
 }
 
-var file_flock_types_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_flock_types_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_flock_types_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_flock_types_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_flock_types_v1_types_proto_goTypes = []any{
-	(RequestKind)(0),              // 0: flock.types.v1.RequestKind
-	(DecisionQuestionType)(0),     // 1: flock.types.v1.DecisionQuestionType
-	(Tier)(0),                     // 2: flock.types.v1.Tier
-	(FinishReason)(0),             // 3: flock.types.v1.FinishReason
-	(NodeState)(0),                // 4: flock.types.v1.NodeState
-	(*GpuInfo)(nil),               // 5: flock.types.v1.GpuInfo
-	(*CapabilityProfile)(nil),     // 6: flock.types.v1.CapabilityProfile
-	(*ArtifactPart)(nil),          // 7: flock.types.v1.ArtifactPart
-	(*ModelSpec)(nil),             // 8: flock.types.v1.ModelSpec
-	(*ResourceBudget)(nil),        // 9: flock.types.v1.ResourceBudget
-	(*GenerationParams)(nil),      // 10: flock.types.v1.GenerationParams
-	(*ChatMessage)(nil),           // 11: flock.types.v1.ChatMessage
-	(*ContentPart)(nil),           // 12: flock.types.v1.ContentPart
-	(*ImagePart)(nil),             // 13: flock.types.v1.ImagePart
-	(*DecisionOption)(nil),        // 14: flock.types.v1.DecisionOption
-	(*DecisionQuestion)(nil),      // 15: flock.types.v1.DecisionQuestion
-	(*DecisionInput)(nil),         // 16: flock.types.v1.DecisionInput
-	(*DecisionProbability)(nil),   // 17: flock.types.v1.DecisionProbability
-	(*DecisionAnswer)(nil),        // 18: flock.types.v1.DecisionAnswer
-	(*Usage)(nil),                 // 19: flock.types.v1.Usage
-	(*ModelState)(nil),            // 20: flock.types.v1.ModelState
-	(*timestamppb.Timestamp)(nil), // 21: google.protobuf.Timestamp
+	(ModelKind)(0),                // 0: flock.types.v1.ModelKind
+	(RequestKind)(0),              // 1: flock.types.v1.RequestKind
+	(DecisionQuestionType)(0),     // 2: flock.types.v1.DecisionQuestionType
+	(Tier)(0),                     // 3: flock.types.v1.Tier
+	(FinishReason)(0),             // 4: flock.types.v1.FinishReason
+	(NodeState)(0),                // 5: flock.types.v1.NodeState
+	(*GpuInfo)(nil),               // 6: flock.types.v1.GpuInfo
+	(*CapabilityProfile)(nil),     // 7: flock.types.v1.CapabilityProfile
+	(*RuntimeBuild)(nil),          // 8: flock.types.v1.RuntimeBuild
+	(*ArtifactPart)(nil),          // 9: flock.types.v1.ArtifactPart
+	(*ArtifactFile)(nil),          // 10: flock.types.v1.ArtifactFile
+	(*ModelSpec)(nil),             // 11: flock.types.v1.ModelSpec
+	(*ResourceBudget)(nil),        // 12: flock.types.v1.ResourceBudget
+	(*GenerationParams)(nil),      // 13: flock.types.v1.GenerationParams
+	(*ChatMessage)(nil),           // 14: flock.types.v1.ChatMessage
+	(*ContentPart)(nil),           // 15: flock.types.v1.ContentPart
+	(*ImagePart)(nil),             // 16: flock.types.v1.ImagePart
+	(*SpeechInput)(nil),           // 17: flock.types.v1.SpeechInput
+	(*ImageInput)(nil),            // 18: flock.types.v1.ImageInput
+	(*MediaInfo)(nil),             // 19: flock.types.v1.MediaInfo
+	(*DecisionOption)(nil),        // 20: flock.types.v1.DecisionOption
+	(*DecisionQuestion)(nil),      // 21: flock.types.v1.DecisionQuestion
+	(*DecisionInput)(nil),         // 22: flock.types.v1.DecisionInput
+	(*DecisionProbability)(nil),   // 23: flock.types.v1.DecisionProbability
+	(*DecisionAnswer)(nil),        // 24: flock.types.v1.DecisionAnswer
+	(*Usage)(nil),                 // 25: flock.types.v1.Usage
+	(*ModelState)(nil),            // 26: flock.types.v1.ModelState
+	(*timestamppb.Timestamp)(nil), // 27: google.protobuf.Timestamp
 }
 var file_flock_types_v1_types_proto_depIdxs = []int32{
-	5,  // 0: flock.types.v1.CapabilityProfile.gpus:type_name -> flock.types.v1.GpuInfo
-	7,  // 1: flock.types.v1.ModelSpec.parts:type_name -> flock.types.v1.ArtifactPart
-	7,  // 2: flock.types.v1.ModelSpec.mmproj:type_name -> flock.types.v1.ArtifactPart
-	12, // 3: flock.types.v1.ChatMessage.parts:type_name -> flock.types.v1.ContentPart
-	13, // 4: flock.types.v1.ContentPart.image:type_name -> flock.types.v1.ImagePart
-	1,  // 5: flock.types.v1.DecisionQuestion.type:type_name -> flock.types.v1.DecisionQuestionType
-	14, // 6: flock.types.v1.DecisionQuestion.options:type_name -> flock.types.v1.DecisionOption
-	15, // 7: flock.types.v1.DecisionInput.questions:type_name -> flock.types.v1.DecisionQuestion
-	1,  // 8: flock.types.v1.DecisionAnswer.type:type_name -> flock.types.v1.DecisionQuestionType
-	17, // 9: flock.types.v1.DecisionAnswer.probabilities:type_name -> flock.types.v1.DecisionProbability
-	21, // 10: flock.types.v1.ModelState.loaded_at:type_name -> google.protobuf.Timestamp
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	6,  // 0: flock.types.v1.CapabilityProfile.gpus:type_name -> flock.types.v1.GpuInfo
+	8,  // 1: flock.types.v1.CapabilityProfile.runtimes:type_name -> flock.types.v1.RuntimeBuild
+	9,  // 2: flock.types.v1.ModelSpec.parts:type_name -> flock.types.v1.ArtifactPart
+	9,  // 3: flock.types.v1.ModelSpec.mmproj:type_name -> flock.types.v1.ArtifactPart
+	0,  // 4: flock.types.v1.ModelSpec.kind:type_name -> flock.types.v1.ModelKind
+	10, // 5: flock.types.v1.ModelSpec.files:type_name -> flock.types.v1.ArtifactFile
+	15, // 6: flock.types.v1.ChatMessage.parts:type_name -> flock.types.v1.ContentPart
+	16, // 7: flock.types.v1.ContentPart.image:type_name -> flock.types.v1.ImagePart
+	2,  // 8: flock.types.v1.DecisionQuestion.type:type_name -> flock.types.v1.DecisionQuestionType
+	20, // 9: flock.types.v1.DecisionQuestion.options:type_name -> flock.types.v1.DecisionOption
+	21, // 10: flock.types.v1.DecisionInput.questions:type_name -> flock.types.v1.DecisionQuestion
+	2,  // 11: flock.types.v1.DecisionAnswer.type:type_name -> flock.types.v1.DecisionQuestionType
+	23, // 12: flock.types.v1.DecisionAnswer.probabilities:type_name -> flock.types.v1.DecisionProbability
+	27, // 13: flock.types.v1.ModelState.loaded_at:type_name -> google.protobuf.Timestamp
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_flock_types_v1_types_proto_init() }
@@ -1909,7 +2526,7 @@ func file_flock_types_v1_types_proto_init() {
 	if File_flock_types_v1_types_proto != nil {
 		return
 	}
-	file_flock_types_v1_types_proto_msgTypes[7].OneofWrappers = []any{
+	file_flock_types_v1_types_proto_msgTypes[9].OneofWrappers = []any{
 		(*ContentPart_Text)(nil),
 		(*ContentPart_Image)(nil),
 	}
@@ -1918,8 +2535,8 @@ func file_flock_types_v1_types_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_flock_types_v1_types_proto_rawDesc), len(file_flock_types_v1_types_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   16,
+			NumEnums:      6,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

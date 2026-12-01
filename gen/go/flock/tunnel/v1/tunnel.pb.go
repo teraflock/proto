@@ -271,6 +271,7 @@ type NodeMessage struct {
 	//	*NodeMessage_EmbeddingResult
 	//	*NodeMessage_DecisionResult
 	//	*NodeMessage_BudgetUpdate
+	//	*NodeMessage_MediaChunk
 	Msg           isNodeMessage_Msg `protobuf_oneof:"msg"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -403,6 +404,15 @@ func (x *NodeMessage) GetBudgetUpdate() *BudgetUpdate {
 	return nil
 }
 
+func (x *NodeMessage) GetMediaChunk() *MediaChunk {
+	if x != nil {
+		if x, ok := x.Msg.(*NodeMessage_MediaChunk); ok {
+			return x.MediaChunk
+		}
+	}
+	return nil
+}
+
 type isNodeMessage_Msg interface {
 	isNodeMessage_Msg()
 }
@@ -447,6 +457,10 @@ type NodeMessage_BudgetUpdate struct {
 	BudgetUpdate *BudgetUpdate `protobuf:"bytes,10,opt,name=budget_update,json=budgetUpdate,proto3,oneof"`
 }
 
+type NodeMessage_MediaChunk struct {
+	MediaChunk *MediaChunk `protobuf:"bytes,11,opt,name=media_chunk,json=mediaChunk,proto3,oneof"`
+}
+
 func (*NodeMessage_Hello) isNodeMessage_Msg() {}
 
 func (*NodeMessage_Heartbeat) isNodeMessage_Msg() {}
@@ -466,6 +480,8 @@ func (*NodeMessage_EmbeddingResult) isNodeMessage_Msg() {}
 func (*NodeMessage_DecisionResult) isNodeMessage_Msg() {}
 
 func (*NodeMessage_BudgetUpdate) isNodeMessage_Msg() {}
+
+func (*NodeMessage_MediaChunk) isNodeMessage_Msg() {}
 
 type Hello struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -997,6 +1013,136 @@ func (x *DecisionResult) GetInvalidInput() bool {
 	return false
 }
 
+// MediaChunk carries the result of a kind=SPEECH or kind=IMAGE dispatch:
+// a file, in order, in pieces. No message holds a whole file, so the
+// size of an answer is not bounded by a message limit.
+//
+// A dispatch is answered by one or more MediaChunks and ends with one
+// that has done=true (or error set). Three shapes:
+//   - data: the next piece of the file (at most MediaChunkMaxBytes,
+//     256 KiB). The first data chunk carries mime and, where known, info.
+//   - progress: no data, done=false. The node is working and has nothing
+//     to send yet (an image takes seconds to minutes and appears all at
+//     once). A node sends one at least every 10 seconds while it has sent
+//     no data, so the coordinator can tell a working node from a dead one.
+//   - done: the last message; data may be empty. Carries usage.
+type MediaChunk struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	RequestId string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Data      []byte                 `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	// On the first data chunk: "audio/wav", "audio/mpeg", "audio/ogg",
+	// "audio/flac", "audio/pcm", "image/png", "image/jpeg".
+	Mime string        `protobuf:"bytes,3,opt,name=mime,proto3" json:"mime,omitempty"`
+	Info *v1.MediaInfo `protobuf:"bytes,4,opt,name=info,proto3" json:"info,omitempty"`
+	// How far along the node is, 0..1000, never decreasing; 0 when the
+	// runtime cannot say.
+	ProgressPermille uint32    `protobuf:"varint,5,opt,name=progress_permille,json=progressPermille,proto3" json:"progress_permille,omitempty"`
+	Done             bool      `protobuf:"varint,6,opt,name=done,proto3" json:"done,omitempty"`
+	Usage            *v1.Usage `protobuf:"bytes,7,opt,name=usage,proto3" json:"usage,omitempty"` // with done
+	Error            string    `protobuf:"bytes,8,opt,name=error,proto3" json:"error,omitempty"`
+	// True when the runtime refused the input itself (a voice the model
+	// does not have, a size it cannot produce, text it cannot speak):
+	// retrying on another node cannot help and the node is not at fault,
+	// so the coordinator stops without a penalty and the gateway answers
+	// 422. `error` carries the runtime's reason.
+	InvalidInput  bool `protobuf:"varint,9,opt,name=invalid_input,json=invalidInput,proto3" json:"invalid_input,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MediaChunk) Reset() {
+	*x = MediaChunk{}
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MediaChunk) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MediaChunk) ProtoMessage() {}
+
+func (x *MediaChunk) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MediaChunk.ProtoReflect.Descriptor instead.
+func (*MediaChunk) Descriptor() ([]byte, []int) {
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *MediaChunk) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *MediaChunk) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *MediaChunk) GetMime() string {
+	if x != nil {
+		return x.Mime
+	}
+	return ""
+}
+
+func (x *MediaChunk) GetInfo() *v1.MediaInfo {
+	if x != nil {
+		return x.Info
+	}
+	return nil
+}
+
+func (x *MediaChunk) GetProgressPermille() uint32 {
+	if x != nil {
+		return x.ProgressPermille
+	}
+	return 0
+}
+
+func (x *MediaChunk) GetDone() bool {
+	if x != nil {
+		return x.Done
+	}
+	return false
+}
+
+func (x *MediaChunk) GetUsage() *v1.Usage {
+	if x != nil {
+		return x.Usage
+	}
+	return nil
+}
+
+func (x *MediaChunk) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
+func (x *MediaChunk) GetInvalidInput() bool {
+	if x != nil {
+		return x.InvalidInput
+	}
+	return false
+}
+
 type ChallengeResponse struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	ChallengeId string                 `protobuf:"bytes,1,opt,name=challenge_id,json=challengeId,proto3" json:"challenge_id,omitempty"`
@@ -1016,7 +1162,7 @@ type ChallengeResponse struct {
 
 func (x *ChallengeResponse) Reset() {
 	*x = ChallengeResponse{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[9]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1028,7 +1174,7 @@ func (x *ChallengeResponse) String() string {
 func (*ChallengeResponse) ProtoMessage() {}
 
 func (x *ChallengeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[9]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1041,7 +1187,7 @@ func (x *ChallengeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChallengeResponse.ProtoReflect.Descriptor instead.
 func (*ChallengeResponse) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{9}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ChallengeResponse) GetChallengeId() string {
@@ -1095,7 +1241,7 @@ type ModelStateUpdate struct {
 
 func (x *ModelStateUpdate) Reset() {
 	*x = ModelStateUpdate{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[10]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1107,7 +1253,7 @@ func (x *ModelStateUpdate) String() string {
 func (*ModelStateUpdate) ProtoMessage() {}
 
 func (x *ModelStateUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[10]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1120,7 +1266,7 @@ func (x *ModelStateUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelStateUpdate.ProtoReflect.Descriptor instead.
 func (*ModelStateUpdate) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{10}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ModelStateUpdate) GetModel() *v1.ModelState {
@@ -1146,7 +1292,7 @@ type BudgetUpdate struct {
 
 func (x *BudgetUpdate) Reset() {
 	*x = BudgetUpdate{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[11]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1158,7 +1304,7 @@ func (x *BudgetUpdate) String() string {
 func (*BudgetUpdate) ProtoMessage() {}
 
 func (x *BudgetUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[11]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1171,7 +1317,7 @@ func (x *BudgetUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BudgetUpdate.ProtoReflect.Descriptor instead.
 func (*BudgetUpdate) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{11}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *BudgetUpdate) GetBudget() *v1.ResourceBudget {
@@ -1193,7 +1339,7 @@ type Goodbye struct {
 
 func (x *Goodbye) Reset() {
 	*x = Goodbye{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[12]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1205,7 +1351,7 @@ func (x *Goodbye) String() string {
 func (*Goodbye) ProtoMessage() {}
 
 func (x *Goodbye) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[12]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1218,7 +1364,7 @@ func (x *Goodbye) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Goodbye.ProtoReflect.Descriptor instead.
 func (*Goodbye) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{12}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Goodbye) GetReason() string {
@@ -1254,7 +1400,7 @@ type CoordinatorMessage struct {
 
 func (x *CoordinatorMessage) Reset() {
 	*x = CoordinatorMessage{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[13]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1266,7 +1412,7 @@ func (x *CoordinatorMessage) String() string {
 func (*CoordinatorMessage) ProtoMessage() {}
 
 func (x *CoordinatorMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[13]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1279,7 +1425,7 @@ func (x *CoordinatorMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CoordinatorMessage.ProtoReflect.Descriptor instead.
 func (*CoordinatorMessage) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{13}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CoordinatorMessage) GetMsg() isCoordinatorMessage_Msg {
@@ -1424,7 +1570,7 @@ type HelloAck struct {
 
 func (x *HelloAck) Reset() {
 	*x = HelloAck{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[14]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1436,7 +1582,7 @@ func (x *HelloAck) String() string {
 func (*HelloAck) ProtoMessage() {}
 
 func (x *HelloAck) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[14]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1449,7 +1595,7 @@ func (x *HelloAck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HelloAck.ProtoReflect.Descriptor instead.
 func (*HelloAck) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{14}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *HelloAck) GetSessionId() string {
@@ -1490,13 +1636,15 @@ type DispatchRequest struct {
 	Deadline       *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=deadline,proto3" json:"deadline,omitempty"`
 	Signature      []byte                 `protobuf:"bytes,10,opt,name=signature,proto3" json:"signature,omitempty"`
 	Decision       *v1.DecisionInput      `protobuf:"bytes,11,opt,name=decision,proto3" json:"decision,omitempty"` // kind=DECISION
+	Speech         *v1.SpeechInput        `protobuf:"bytes,12,opt,name=speech,proto3" json:"speech,omitempty"`     // kind=SPEECH
+	Image          *v1.ImageInput         `protobuf:"bytes,13,opt,name=image,proto3" json:"image,omitempty"`       // kind=IMAGE
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
 
 func (x *DispatchRequest) Reset() {
 	*x = DispatchRequest{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[15]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1508,7 +1656,7 @@ func (x *DispatchRequest) String() string {
 func (*DispatchRequest) ProtoMessage() {}
 
 func (x *DispatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[15]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1521,7 +1669,7 @@ func (x *DispatchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DispatchRequest.ProtoReflect.Descriptor instead.
 func (*DispatchRequest) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{15}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DispatchRequest) GetRequestId() string {
@@ -1601,6 +1749,20 @@ func (x *DispatchRequest) GetDecision() *v1.DecisionInput {
 	return nil
 }
 
+func (x *DispatchRequest) GetSpeech() *v1.SpeechInput {
+	if x != nil {
+		return x.Speech
+	}
+	return nil
+}
+
+func (x *DispatchRequest) GetImage() *v1.ImageInput {
+	if x != nil {
+		return x.Image
+	}
+	return nil
+}
+
 type CancelRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RequestId     string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
@@ -1611,7 +1773,7 @@ type CancelRequest struct {
 
 func (x *CancelRequest) Reset() {
 	*x = CancelRequest{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[16]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1623,7 +1785,7 @@ func (x *CancelRequest) String() string {
 func (*CancelRequest) ProtoMessage() {}
 
 func (x *CancelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[16]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1636,7 +1798,7 @@ func (x *CancelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelRequest.ProtoReflect.Descriptor instead.
 func (*CancelRequest) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{16}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *CancelRequest) GetRequestId() string {
@@ -1670,7 +1832,7 @@ type Challenge struct {
 
 func (x *Challenge) Reset() {
 	*x = Challenge{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[17]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1682,7 +1844,7 @@ func (x *Challenge) String() string {
 func (*Challenge) ProtoMessage() {}
 
 func (x *Challenge) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[17]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1695,7 +1857,7 @@ func (x *Challenge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Challenge.ProtoReflect.Descriptor instead.
 func (*Challenge) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{17}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *Challenge) GetChallengeId() string {
@@ -1744,7 +1906,7 @@ type Placement struct {
 
 func (x *Placement) Reset() {
 	*x = Placement{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[18]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1756,7 +1918,7 @@ func (x *Placement) String() string {
 func (*Placement) ProtoMessage() {}
 
 func (x *Placement) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[18]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1769,7 +1931,7 @@ func (x *Placement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Placement.ProtoReflect.Descriptor instead.
 func (*Placement) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{18}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Placement) GetModelId() string {
@@ -1807,7 +1969,7 @@ type ModelAssignment struct {
 
 func (x *ModelAssignment) Reset() {
 	*x = ModelAssignment{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[19]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1819,7 +1981,7 @@ func (x *ModelAssignment) String() string {
 func (*ModelAssignment) ProtoMessage() {}
 
 func (x *ModelAssignment) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[19]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1832,7 +1994,7 @@ func (x *ModelAssignment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelAssignment.ProtoReflect.Descriptor instead.
 func (*ModelAssignment) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{19}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ModelAssignment) GetAssign() []*v1.ModelSpec {
@@ -1879,7 +2041,7 @@ type ConfigUpdate struct {
 
 func (x *ConfigUpdate) Reset() {
 	*x = ConfigUpdate{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[20]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1891,7 +2053,7 @@ func (x *ConfigUpdate) String() string {
 func (*ConfigUpdate) ProtoMessage() {}
 
 func (x *ConfigUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[20]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1904,7 +2066,7 @@ func (x *ConfigUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigUpdate.ProtoReflect.Descriptor instead.
 func (*ConfigUpdate) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{20}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ConfigUpdate) GetHeartbeatIntervalSeconds() uint32 {
@@ -1954,7 +2116,7 @@ type Drain struct {
 
 func (x *Drain) Reset() {
 	*x = Drain{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[21]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1966,7 +2128,7 @@ func (x *Drain) String() string {
 func (*Drain) ProtoMessage() {}
 
 func (x *Drain) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[21]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1979,7 +2141,7 @@ func (x *Drain) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Drain.ProtoReflect.Descriptor instead.
 func (*Drain) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{21}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *Drain) GetReason() string {
@@ -2034,7 +2196,7 @@ type EarningsSnapshot struct {
 
 func (x *EarningsSnapshot) Reset() {
 	*x = EarningsSnapshot{}
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[22]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2046,7 +2208,7 @@ func (x *EarningsSnapshot) String() string {
 func (*EarningsSnapshot) ProtoMessage() {}
 
 func (x *EarningsSnapshot) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[22]
+	mi := &file_flock_tunnel_v1_tunnel_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2059,7 +2221,7 @@ func (x *EarningsSnapshot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EarningsSnapshot.ProtoReflect.Descriptor instead.
 func (*EarningsSnapshot) Descriptor() ([]byte, []int) {
-	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{22}
+	return file_flock_tunnel_v1_tunnel_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *EarningsSnapshot) GetAvailableCredits() int64 {
@@ -2144,7 +2306,7 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\x0fclient_cert_pem\x18\x02 \x01(\fR\rclientCertPem\x12\x1e\n" +
 	"\vca_cert_pem\x18\x03 \x01(\fR\tcaCertPem\x12-\n" +
 	"\x12coordinator_pubkey\x18\x04 \x01(\fR\x11coordinatorPubkey\x12B\n" +
-	"\x0fcert_expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\rcertExpiresAt\"\xb5\x05\n" +
+	"\x0fcert_expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\rcertExpiresAt\"\xf5\x05\n" +
 	"\vNodeMessage\x12.\n" +
 	"\x05hello\x18\x01 \x01(\v2\x16.flock.tunnel.v1.HelloH\x00R\x05hello\x12:\n" +
 	"\theartbeat\x18\x02 \x01(\v2\x1a.flock.tunnel.v1.HeartbeatH\x00R\theartbeat\x12>\n" +
@@ -2158,7 +2320,9 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\x10embedding_result\x18\b \x01(\v2 .flock.tunnel.v1.EmbeddingResultH\x00R\x0fembeddingResult\x12J\n" +
 	"\x0fdecision_result\x18\t \x01(\v2\x1f.flock.tunnel.v1.DecisionResultH\x00R\x0edecisionResult\x12D\n" +
 	"\rbudget_update\x18\n" +
-	" \x01(\v2\x1d.flock.tunnel.v1.BudgetUpdateH\x00R\fbudgetUpdateB\x05\n" +
+	" \x01(\v2\x1d.flock.tunnel.v1.BudgetUpdateH\x00R\fbudgetUpdate\x12>\n" +
+	"\vmedia_chunk\x18\v \x01(\v2\x1b.flock.tunnel.v1.MediaChunkH\x00R\n" +
+	"mediaChunkB\x05\n" +
 	"\x03msg\"\xf6\x01\n" +
 	"\x05Hello\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12%\n" +
@@ -2214,7 +2378,19 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\aanswers\x18\x02 \x03(\v2\x1e.flock.types.v1.DecisionAnswerR\aanswers\x12+\n" +
 	"\x05usage\x18\x03 \x01(\v2\x15.flock.types.v1.UsageR\x05usage\x12\x14\n" +
 	"\x05error\x18\x04 \x01(\tR\x05error\x12#\n" +
-	"\rinvalid_input\x18\x05 \x01(\bR\finvalidInput\"\x80\x02\n" +
+	"\rinvalid_input\x18\x05 \x01(\bR\finvalidInput\"\xab\x02\n" +
+	"\n" +
+	"MediaChunk\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x12\x12\n" +
+	"\x04data\x18\x02 \x01(\fR\x04data\x12\x12\n" +
+	"\x04mime\x18\x03 \x01(\tR\x04mime\x12-\n" +
+	"\x04info\x18\x04 \x01(\v2\x19.flock.types.v1.MediaInfoR\x04info\x12+\n" +
+	"\x11progress_permille\x18\x05 \x01(\rR\x10progressPermille\x12\x12\n" +
+	"\x04done\x18\x06 \x01(\bR\x04done\x12+\n" +
+	"\x05usage\x18\a \x01(\v2\x15.flock.types.v1.UsageR\x05usage\x12\x14\n" +
+	"\x05error\x18\b \x01(\tR\x05error\x12#\n" +
+	"\rinvalid_input\x18\t \x01(\bR\finvalidInput\"\x80\x02\n" +
 	"\x11ChallengeResponse\x12!\n" +
 	"\fchallenge_id\x18\x01 \x01(\tR\vchallengeId\x12\x16\n" +
 	"\x06output\x18\x02 \x01(\tR\x06output\x12#\n" +
@@ -2243,7 +2419,7 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12<\n" +
 	"\x1aheartbeat_interval_seconds\x18\x02 \x01(\rR\x18heartbeatIntervalSeconds\x122\n" +
-	"\x15min_supported_version\x18\x03 \x01(\tR\x13minSupportedVersion\"\xe4\x03\n" +
+	"\x15min_supported_version\x18\x03 \x01(\tR\x13minSupportedVersion\"\xcb\x04\n" +
 	"\x0fDispatchRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x19\n" +
@@ -2257,7 +2433,9 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\bdeadline\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\bdeadline\x12\x1c\n" +
 	"\tsignature\x18\n" +
 	" \x01(\fR\tsignature\x129\n" +
-	"\bdecision\x18\v \x01(\v2\x1d.flock.types.v1.DecisionInputR\bdecision\"F\n" +
+	"\bdecision\x18\v \x01(\v2\x1d.flock.types.v1.DecisionInputR\bdecision\x123\n" +
+	"\x06speech\x18\f \x01(\v2\x1b.flock.types.v1.SpeechInputR\x06speech\x120\n" +
+	"\x05image\x18\r \x01(\v2\x1a.flock.types.v1.ImageInputR\x05image\"F\n" +
 	"\rCancelRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x16\n" +
@@ -2322,7 +2500,7 @@ func file_flock_tunnel_v1_tunnel_proto_rawDescGZIP() []byte {
 }
 
 var file_flock_tunnel_v1_tunnel_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_flock_tunnel_v1_tunnel_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_flock_tunnel_v1_tunnel_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_flock_tunnel_v1_tunnel_proto_goTypes = []any{
 	(PlacementReason)(0),          // 0: flock.tunnel.v1.PlacementReason
 	(*EnrollRequest)(nil),         // 1: flock.tunnel.v1.EnrollRequest
@@ -2334,92 +2512,101 @@ var file_flock_tunnel_v1_tunnel_proto_goTypes = []any{
 	(*TokenChunk)(nil),            // 7: flock.tunnel.v1.TokenChunk
 	(*EmbeddingResult)(nil),       // 8: flock.tunnel.v1.EmbeddingResult
 	(*DecisionResult)(nil),        // 9: flock.tunnel.v1.DecisionResult
-	(*ChallengeResponse)(nil),     // 10: flock.tunnel.v1.ChallengeResponse
-	(*ModelStateUpdate)(nil),      // 11: flock.tunnel.v1.ModelStateUpdate
-	(*BudgetUpdate)(nil),          // 12: flock.tunnel.v1.BudgetUpdate
-	(*Goodbye)(nil),               // 13: flock.tunnel.v1.Goodbye
-	(*CoordinatorMessage)(nil),    // 14: flock.tunnel.v1.CoordinatorMessage
-	(*HelloAck)(nil),              // 15: flock.tunnel.v1.HelloAck
-	(*DispatchRequest)(nil),       // 16: flock.tunnel.v1.DispatchRequest
-	(*CancelRequest)(nil),         // 17: flock.tunnel.v1.CancelRequest
-	(*Challenge)(nil),             // 18: flock.tunnel.v1.Challenge
-	(*Placement)(nil),             // 19: flock.tunnel.v1.Placement
-	(*ModelAssignment)(nil),       // 20: flock.tunnel.v1.ModelAssignment
-	(*ConfigUpdate)(nil),          // 21: flock.tunnel.v1.ConfigUpdate
-	(*Drain)(nil),                 // 22: flock.tunnel.v1.Drain
-	(*EarningsSnapshot)(nil),      // 23: flock.tunnel.v1.EarningsSnapshot
-	(*v1.CapabilityProfile)(nil),  // 24: flock.types.v1.CapabilityProfile
-	(*timestamppb.Timestamp)(nil), // 25: google.protobuf.Timestamp
-	(*v1.ModelState)(nil),         // 26: flock.types.v1.ModelState
-	(*v1.ResourceBudget)(nil),     // 27: flock.types.v1.ResourceBudget
-	(v1.NodeState)(0),             // 28: flock.types.v1.NodeState
-	(v1.FinishReason)(0),          // 29: flock.types.v1.FinishReason
-	(*v1.Usage)(nil),              // 30: flock.types.v1.Usage
-	(*v1.DecisionAnswer)(nil),     // 31: flock.types.v1.DecisionAnswer
-	(v1.RequestKind)(0),           // 32: flock.types.v1.RequestKind
-	(*v1.GenerationParams)(nil),   // 33: flock.types.v1.GenerationParams
-	(*v1.ChatMessage)(nil),        // 34: flock.types.v1.ChatMessage
-	(*v1.DecisionInput)(nil),      // 35: flock.types.v1.DecisionInput
-	(*v1.ModelSpec)(nil),          // 36: flock.types.v1.ModelSpec
+	(*MediaChunk)(nil),            // 10: flock.tunnel.v1.MediaChunk
+	(*ChallengeResponse)(nil),     // 11: flock.tunnel.v1.ChallengeResponse
+	(*ModelStateUpdate)(nil),      // 12: flock.tunnel.v1.ModelStateUpdate
+	(*BudgetUpdate)(nil),          // 13: flock.tunnel.v1.BudgetUpdate
+	(*Goodbye)(nil),               // 14: flock.tunnel.v1.Goodbye
+	(*CoordinatorMessage)(nil),    // 15: flock.tunnel.v1.CoordinatorMessage
+	(*HelloAck)(nil),              // 16: flock.tunnel.v1.HelloAck
+	(*DispatchRequest)(nil),       // 17: flock.tunnel.v1.DispatchRequest
+	(*CancelRequest)(nil),         // 18: flock.tunnel.v1.CancelRequest
+	(*Challenge)(nil),             // 19: flock.tunnel.v1.Challenge
+	(*Placement)(nil),             // 20: flock.tunnel.v1.Placement
+	(*ModelAssignment)(nil),       // 21: flock.tunnel.v1.ModelAssignment
+	(*ConfigUpdate)(nil),          // 22: flock.tunnel.v1.ConfigUpdate
+	(*Drain)(nil),                 // 23: flock.tunnel.v1.Drain
+	(*EarningsSnapshot)(nil),      // 24: flock.tunnel.v1.EarningsSnapshot
+	(*v1.CapabilityProfile)(nil),  // 25: flock.types.v1.CapabilityProfile
+	(*timestamppb.Timestamp)(nil), // 26: google.protobuf.Timestamp
+	(*v1.ModelState)(nil),         // 27: flock.types.v1.ModelState
+	(*v1.ResourceBudget)(nil),     // 28: flock.types.v1.ResourceBudget
+	(v1.NodeState)(0),             // 29: flock.types.v1.NodeState
+	(v1.FinishReason)(0),          // 30: flock.types.v1.FinishReason
+	(*v1.Usage)(nil),              // 31: flock.types.v1.Usage
+	(*v1.DecisionAnswer)(nil),     // 32: flock.types.v1.DecisionAnswer
+	(*v1.MediaInfo)(nil),          // 33: flock.types.v1.MediaInfo
+	(v1.RequestKind)(0),           // 34: flock.types.v1.RequestKind
+	(*v1.GenerationParams)(nil),   // 35: flock.types.v1.GenerationParams
+	(*v1.ChatMessage)(nil),        // 36: flock.types.v1.ChatMessage
+	(*v1.DecisionInput)(nil),      // 37: flock.types.v1.DecisionInput
+	(*v1.SpeechInput)(nil),        // 38: flock.types.v1.SpeechInput
+	(*v1.ImageInput)(nil),         // 39: flock.types.v1.ImageInput
+	(*v1.ModelSpec)(nil),          // 40: flock.types.v1.ModelSpec
 }
 var file_flock_tunnel_v1_tunnel_proto_depIdxs = []int32{
-	24, // 0: flock.tunnel.v1.EnrollRequest.capability:type_name -> flock.types.v1.CapabilityProfile
-	25, // 1: flock.tunnel.v1.EnrollResponse.cert_expires_at:type_name -> google.protobuf.Timestamp
+	25, // 0: flock.tunnel.v1.EnrollRequest.capability:type_name -> flock.types.v1.CapabilityProfile
+	26, // 1: flock.tunnel.v1.EnrollResponse.cert_expires_at:type_name -> google.protobuf.Timestamp
 	4,  // 2: flock.tunnel.v1.NodeMessage.hello:type_name -> flock.tunnel.v1.Hello
 	5,  // 3: flock.tunnel.v1.NodeMessage.heartbeat:type_name -> flock.tunnel.v1.Heartbeat
 	7,  // 4: flock.tunnel.v1.NodeMessage.token_chunk:type_name -> flock.tunnel.v1.TokenChunk
 	6,  // 5: flock.tunnel.v1.NodeMessage.dispatch_ack:type_name -> flock.tunnel.v1.DispatchAck
-	10, // 6: flock.tunnel.v1.NodeMessage.challenge_response:type_name -> flock.tunnel.v1.ChallengeResponse
-	11, // 7: flock.tunnel.v1.NodeMessage.model_state:type_name -> flock.tunnel.v1.ModelStateUpdate
-	13, // 8: flock.tunnel.v1.NodeMessage.goodbye:type_name -> flock.tunnel.v1.Goodbye
+	11, // 6: flock.tunnel.v1.NodeMessage.challenge_response:type_name -> flock.tunnel.v1.ChallengeResponse
+	12, // 7: flock.tunnel.v1.NodeMessage.model_state:type_name -> flock.tunnel.v1.ModelStateUpdate
+	14, // 8: flock.tunnel.v1.NodeMessage.goodbye:type_name -> flock.tunnel.v1.Goodbye
 	8,  // 9: flock.tunnel.v1.NodeMessage.embedding_result:type_name -> flock.tunnel.v1.EmbeddingResult
 	9,  // 10: flock.tunnel.v1.NodeMessage.decision_result:type_name -> flock.tunnel.v1.DecisionResult
-	12, // 11: flock.tunnel.v1.NodeMessage.budget_update:type_name -> flock.tunnel.v1.BudgetUpdate
-	24, // 12: flock.tunnel.v1.Hello.capability:type_name -> flock.types.v1.CapabilityProfile
-	26, // 13: flock.tunnel.v1.Hello.models:type_name -> flock.types.v1.ModelState
-	27, // 14: flock.tunnel.v1.Hello.budget:type_name -> flock.types.v1.ResourceBudget
-	28, // 15: flock.tunnel.v1.Heartbeat.state:type_name -> flock.types.v1.NodeState
-	26, // 16: flock.tunnel.v1.Heartbeat.models:type_name -> flock.types.v1.ModelState
-	25, // 17: flock.tunnel.v1.Heartbeat.at:type_name -> google.protobuf.Timestamp
-	29, // 18: flock.tunnel.v1.TokenChunk.finish_reason:type_name -> flock.types.v1.FinishReason
-	30, // 19: flock.tunnel.v1.TokenChunk.usage:type_name -> flock.types.v1.Usage
-	30, // 20: flock.tunnel.v1.EmbeddingResult.usage:type_name -> flock.types.v1.Usage
-	31, // 21: flock.tunnel.v1.DecisionResult.answers:type_name -> flock.types.v1.DecisionAnswer
-	30, // 22: flock.tunnel.v1.DecisionResult.usage:type_name -> flock.types.v1.Usage
-	31, // 23: flock.tunnel.v1.ChallengeResponse.answers:type_name -> flock.types.v1.DecisionAnswer
-	26, // 24: flock.tunnel.v1.ModelStateUpdate.model:type_name -> flock.types.v1.ModelState
-	27, // 25: flock.tunnel.v1.BudgetUpdate.budget:type_name -> flock.types.v1.ResourceBudget
-	15, // 26: flock.tunnel.v1.CoordinatorMessage.hello_ack:type_name -> flock.tunnel.v1.HelloAck
-	16, // 27: flock.tunnel.v1.CoordinatorMessage.dispatch:type_name -> flock.tunnel.v1.DispatchRequest
-	17, // 28: flock.tunnel.v1.CoordinatorMessage.cancel:type_name -> flock.tunnel.v1.CancelRequest
-	18, // 29: flock.tunnel.v1.CoordinatorMessage.challenge:type_name -> flock.tunnel.v1.Challenge
-	20, // 30: flock.tunnel.v1.CoordinatorMessage.model_assignment:type_name -> flock.tunnel.v1.ModelAssignment
-	21, // 31: flock.tunnel.v1.CoordinatorMessage.config:type_name -> flock.tunnel.v1.ConfigUpdate
-	22, // 32: flock.tunnel.v1.CoordinatorMessage.drain:type_name -> flock.tunnel.v1.Drain
-	23, // 33: flock.tunnel.v1.CoordinatorMessage.earnings:type_name -> flock.tunnel.v1.EarningsSnapshot
-	32, // 34: flock.tunnel.v1.DispatchRequest.kind:type_name -> flock.types.v1.RequestKind
-	33, // 35: flock.tunnel.v1.DispatchRequest.params:type_name -> flock.types.v1.GenerationParams
-	34, // 36: flock.tunnel.v1.DispatchRequest.messages:type_name -> flock.types.v1.ChatMessage
-	25, // 37: flock.tunnel.v1.DispatchRequest.deadline:type_name -> google.protobuf.Timestamp
-	35, // 38: flock.tunnel.v1.DispatchRequest.decision:type_name -> flock.types.v1.DecisionInput
-	33, // 39: flock.tunnel.v1.Challenge.params:type_name -> flock.types.v1.GenerationParams
-	35, // 40: flock.tunnel.v1.Challenge.decision:type_name -> flock.types.v1.DecisionInput
-	0,  // 41: flock.tunnel.v1.Placement.reason:type_name -> flock.tunnel.v1.PlacementReason
-	36, // 42: flock.tunnel.v1.ModelAssignment.assign:type_name -> flock.types.v1.ModelSpec
-	36, // 43: flock.tunnel.v1.ModelAssignment.stage:type_name -> flock.types.v1.ModelSpec
-	19, // 44: flock.tunnel.v1.ModelAssignment.placements:type_name -> flock.tunnel.v1.Placement
-	25, // 45: flock.tunnel.v1.Drain.deadline:type_name -> google.protobuf.Timestamp
-	25, // 46: flock.tunnel.v1.EarningsSnapshot.as_of:type_name -> google.protobuf.Timestamp
-	25, // 47: flock.tunnel.v1.EarningsSnapshot.next_vest_at:type_name -> google.protobuf.Timestamp
-	1,  // 48: flock.tunnel.v1.TunnelService.Enroll:input_type -> flock.tunnel.v1.EnrollRequest
-	3,  // 49: flock.tunnel.v1.TunnelService.Session:input_type -> flock.tunnel.v1.NodeMessage
-	2,  // 50: flock.tunnel.v1.TunnelService.Enroll:output_type -> flock.tunnel.v1.EnrollResponse
-	14, // 51: flock.tunnel.v1.TunnelService.Session:output_type -> flock.tunnel.v1.CoordinatorMessage
-	50, // [50:52] is the sub-list for method output_type
-	48, // [48:50] is the sub-list for method input_type
-	48, // [48:48] is the sub-list for extension type_name
-	48, // [48:48] is the sub-list for extension extendee
-	0,  // [0:48] is the sub-list for field type_name
+	13, // 11: flock.tunnel.v1.NodeMessage.budget_update:type_name -> flock.tunnel.v1.BudgetUpdate
+	10, // 12: flock.tunnel.v1.NodeMessage.media_chunk:type_name -> flock.tunnel.v1.MediaChunk
+	25, // 13: flock.tunnel.v1.Hello.capability:type_name -> flock.types.v1.CapabilityProfile
+	27, // 14: flock.tunnel.v1.Hello.models:type_name -> flock.types.v1.ModelState
+	28, // 15: flock.tunnel.v1.Hello.budget:type_name -> flock.types.v1.ResourceBudget
+	29, // 16: flock.tunnel.v1.Heartbeat.state:type_name -> flock.types.v1.NodeState
+	27, // 17: flock.tunnel.v1.Heartbeat.models:type_name -> flock.types.v1.ModelState
+	26, // 18: flock.tunnel.v1.Heartbeat.at:type_name -> google.protobuf.Timestamp
+	30, // 19: flock.tunnel.v1.TokenChunk.finish_reason:type_name -> flock.types.v1.FinishReason
+	31, // 20: flock.tunnel.v1.TokenChunk.usage:type_name -> flock.types.v1.Usage
+	31, // 21: flock.tunnel.v1.EmbeddingResult.usage:type_name -> flock.types.v1.Usage
+	32, // 22: flock.tunnel.v1.DecisionResult.answers:type_name -> flock.types.v1.DecisionAnswer
+	31, // 23: flock.tunnel.v1.DecisionResult.usage:type_name -> flock.types.v1.Usage
+	33, // 24: flock.tunnel.v1.MediaChunk.info:type_name -> flock.types.v1.MediaInfo
+	31, // 25: flock.tunnel.v1.MediaChunk.usage:type_name -> flock.types.v1.Usage
+	32, // 26: flock.tunnel.v1.ChallengeResponse.answers:type_name -> flock.types.v1.DecisionAnswer
+	27, // 27: flock.tunnel.v1.ModelStateUpdate.model:type_name -> flock.types.v1.ModelState
+	28, // 28: flock.tunnel.v1.BudgetUpdate.budget:type_name -> flock.types.v1.ResourceBudget
+	16, // 29: flock.tunnel.v1.CoordinatorMessage.hello_ack:type_name -> flock.tunnel.v1.HelloAck
+	17, // 30: flock.tunnel.v1.CoordinatorMessage.dispatch:type_name -> flock.tunnel.v1.DispatchRequest
+	18, // 31: flock.tunnel.v1.CoordinatorMessage.cancel:type_name -> flock.tunnel.v1.CancelRequest
+	19, // 32: flock.tunnel.v1.CoordinatorMessage.challenge:type_name -> flock.tunnel.v1.Challenge
+	21, // 33: flock.tunnel.v1.CoordinatorMessage.model_assignment:type_name -> flock.tunnel.v1.ModelAssignment
+	22, // 34: flock.tunnel.v1.CoordinatorMessage.config:type_name -> flock.tunnel.v1.ConfigUpdate
+	23, // 35: flock.tunnel.v1.CoordinatorMessage.drain:type_name -> flock.tunnel.v1.Drain
+	24, // 36: flock.tunnel.v1.CoordinatorMessage.earnings:type_name -> flock.tunnel.v1.EarningsSnapshot
+	34, // 37: flock.tunnel.v1.DispatchRequest.kind:type_name -> flock.types.v1.RequestKind
+	35, // 38: flock.tunnel.v1.DispatchRequest.params:type_name -> flock.types.v1.GenerationParams
+	36, // 39: flock.tunnel.v1.DispatchRequest.messages:type_name -> flock.types.v1.ChatMessage
+	26, // 40: flock.tunnel.v1.DispatchRequest.deadline:type_name -> google.protobuf.Timestamp
+	37, // 41: flock.tunnel.v1.DispatchRequest.decision:type_name -> flock.types.v1.DecisionInput
+	38, // 42: flock.tunnel.v1.DispatchRequest.speech:type_name -> flock.types.v1.SpeechInput
+	39, // 43: flock.tunnel.v1.DispatchRequest.image:type_name -> flock.types.v1.ImageInput
+	35, // 44: flock.tunnel.v1.Challenge.params:type_name -> flock.types.v1.GenerationParams
+	37, // 45: flock.tunnel.v1.Challenge.decision:type_name -> flock.types.v1.DecisionInput
+	0,  // 46: flock.tunnel.v1.Placement.reason:type_name -> flock.tunnel.v1.PlacementReason
+	40, // 47: flock.tunnel.v1.ModelAssignment.assign:type_name -> flock.types.v1.ModelSpec
+	40, // 48: flock.tunnel.v1.ModelAssignment.stage:type_name -> flock.types.v1.ModelSpec
+	20, // 49: flock.tunnel.v1.ModelAssignment.placements:type_name -> flock.tunnel.v1.Placement
+	26, // 50: flock.tunnel.v1.Drain.deadline:type_name -> google.protobuf.Timestamp
+	26, // 51: flock.tunnel.v1.EarningsSnapshot.as_of:type_name -> google.protobuf.Timestamp
+	26, // 52: flock.tunnel.v1.EarningsSnapshot.next_vest_at:type_name -> google.protobuf.Timestamp
+	1,  // 53: flock.tunnel.v1.TunnelService.Enroll:input_type -> flock.tunnel.v1.EnrollRequest
+	3,  // 54: flock.tunnel.v1.TunnelService.Session:input_type -> flock.tunnel.v1.NodeMessage
+	2,  // 55: flock.tunnel.v1.TunnelService.Enroll:output_type -> flock.tunnel.v1.EnrollResponse
+	15, // 56: flock.tunnel.v1.TunnelService.Session:output_type -> flock.tunnel.v1.CoordinatorMessage
+	55, // [55:57] is the sub-list for method output_type
+	53, // [53:55] is the sub-list for method input_type
+	53, // [53:53] is the sub-list for extension type_name
+	53, // [53:53] is the sub-list for extension extendee
+	0,  // [0:53] is the sub-list for field type_name
 }
 
 func init() { file_flock_tunnel_v1_tunnel_proto_init() }
@@ -2438,8 +2625,9 @@ func file_flock_tunnel_v1_tunnel_proto_init() {
 		(*NodeMessage_EmbeddingResult)(nil),
 		(*NodeMessage_DecisionResult)(nil),
 		(*NodeMessage_BudgetUpdate)(nil),
+		(*NodeMessage_MediaChunk)(nil),
 	}
-	file_flock_tunnel_v1_tunnel_proto_msgTypes[13].OneofWrappers = []any{
+	file_flock_tunnel_v1_tunnel_proto_msgTypes[14].OneofWrappers = []any{
 		(*CoordinatorMessage_HelloAck)(nil),
 		(*CoordinatorMessage_Dispatch)(nil),
 		(*CoordinatorMessage_Cancel)(nil),
@@ -2455,7 +2643,7 @@ func file_flock_tunnel_v1_tunnel_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_flock_tunnel_v1_tunnel_proto_rawDesc), len(file_flock_tunnel_v1_tunnel_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   23,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

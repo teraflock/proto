@@ -22,6 +22,7 @@ const (
 	ControlService_Route_FullMethodName          = "/flock.control.v1.ControlService/Route"
 	ControlService_RouteEmbedding_FullMethodName = "/flock.control.v1.ControlService/RouteEmbedding"
 	ControlService_RouteDecision_FullMethodName  = "/flock.control.v1.ControlService/RouteDecision"
+	ControlService_RouteMedia_FullMethodName     = "/flock.control.v1.ControlService/RouteMedia"
 	ControlService_ListNodes_FullMethodName      = "/flock.control.v1.ControlService/ListNodes"
 	ControlService_FleetStatus_FullMethodName    = "/flock.control.v1.ControlService/FleetStatus"
 	ControlService_ReinstateNode_FullMethodName  = "/flock.control.v1.ControlService/ReinstateNode"
@@ -43,6 +44,11 @@ type ControlServiceClient interface {
 	RouteEmbedding(ctx context.Context, in *RouteEmbeddingRequest, opts ...grpc.CallOption) (*RouteEmbeddingResponse, error)
 	// RouteDecision is the non-streaming typed-decision path (/v1/systemone).
 	RouteDecision(ctx context.Context, in *RouteDecisionRequest, opts ...grpc.CallOption) (*RouteDecisionResponse, error)
+	// RouteMedia serves one kind=SPEECH or kind=IMAGE request and streams
+	// the file back in pieces (/v1/audio/speech, /v1/images/generations).
+	// An input the runtime itself refuses ends with InvalidArgument: no
+	// retry, no penalty.
+	RouteMedia(ctx context.Context, in *RouteMediaRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[RouteMediaChunk], error)
 	// ListNodes returns registry + live state for ops tooling and the console.
 	ListNodes(ctx context.Context, in *ListNodesRequest, opts ...grpc.CallOption) (*ListNodesResponse, error)
 	// FleetStatus returns aggregate capacity vs. demand per model.
@@ -117,6 +123,25 @@ func (c *controlServiceClient) RouteDecision(ctx context.Context, in *RouteDecis
 	return out, nil
 }
 
+func (c *controlServiceClient) RouteMedia(ctx context.Context, in *RouteMediaRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[RouteMediaChunk], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &ControlService_ServiceDesc.Streams[1], ControlService_RouteMedia_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[RouteMediaRequest, RouteMediaChunk]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ControlService_RouteMediaClient = grpc.ServerStreamingClient[RouteMediaChunk]
+
 func (c *controlServiceClient) ListNodes(ctx context.Context, in *ListNodesRequest, opts ...grpc.CallOption) (*ListNodesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListNodesResponse)
@@ -172,6 +197,11 @@ type ControlServiceServer interface {
 	RouteEmbedding(context.Context, *RouteEmbeddingRequest) (*RouteEmbeddingResponse, error)
 	// RouteDecision is the non-streaming typed-decision path (/v1/systemone).
 	RouteDecision(context.Context, *RouteDecisionRequest) (*RouteDecisionResponse, error)
+	// RouteMedia serves one kind=SPEECH or kind=IMAGE request and streams
+	// the file back in pieces (/v1/audio/speech, /v1/images/generations).
+	// An input the runtime itself refuses ends with InvalidArgument: no
+	// retry, no penalty.
+	RouteMedia(*RouteMediaRequest, grpc.ServerStreamingServer[RouteMediaChunk]) error
 	// ListNodes returns registry + live state for ops tooling and the console.
 	ListNodes(context.Context, *ListNodesRequest) (*ListNodesResponse, error)
 	// FleetStatus returns aggregate capacity vs. demand per model.
@@ -215,6 +245,9 @@ func (UnimplementedControlServiceServer) RouteEmbedding(context.Context, *RouteE
 }
 func (UnimplementedControlServiceServer) RouteDecision(context.Context, *RouteDecisionRequest) (*RouteDecisionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RouteDecision not implemented")
+}
+func (UnimplementedControlServiceServer) RouteMedia(*RouteMediaRequest, grpc.ServerStreamingServer[RouteMediaChunk]) error {
+	return status.Error(codes.Unimplemented, "method RouteMedia not implemented")
 }
 func (UnimplementedControlServiceServer) ListNodes(context.Context, *ListNodesRequest) (*ListNodesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListNodes not implemented")
@@ -295,6 +328,17 @@ func _ControlService_RouteDecision_Handler(srv interface{}, ctx context.Context,
 	}
 	return interceptor(ctx, in, info, handler)
 }
+
+func _ControlService_RouteMedia_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(RouteMediaRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(ControlServiceServer).RouteMedia(m, &grpc.GenericServerStream[RouteMediaRequest, RouteMediaChunk]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ControlService_RouteMediaServer = grpc.ServerStreamingServer[RouteMediaChunk]
 
 func _ControlService_ListNodes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListNodesRequest)
@@ -404,6 +448,11 @@ var ControlService_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "Route",
 			Handler:       _ControlService_Route_Handler,
+			ServerStreams: true,
+		},
+		{
+			StreamName:    "RouteMedia",
+			Handler:       _ControlService_RouteMedia_Handler,
 			ServerStreams: true,
 		},
 	},

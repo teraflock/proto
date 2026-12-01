@@ -1,0 +1,221 @@
+# Design note: media output, speech and image generation end to end (additive, 2026-11-30)
+
+Additive only; `buf breaking` against `main` and the latest tag is clean.
+Asked for by Anderson 2026-11-30 ("we need to be able to support all
+these types"). This note is the contract for every repo that implements
+the two epics (teraflock/docs#45 speech, teraflock/docs#46 image
+generation); where a repo's code and this note disagree, fix one of them
+in the same PR.
+
+The points marked **open** wait on the runtime spikes or on a decision of
+Anderson's (teraflock/docs#48 pricing, teraflock/docs#49 content policy).
+Nothing on the wire depends on them.
+
+## What this is
+
+Until now every result on the mesh was text, floats or typed answers,
+every model ran under llama.cpp, and every price was per token. Speech
+(text in, audio out) and image generation (text in, image out) break all
+three:
+
+- the result is a file of megabytes;
+- neither kind of model runs under llama.cpp, so a node runs more than
+  one runtime family;
+- a token count means nothing for them.
+
+One wire change covers both, so the wire changes once: two request
+kinds, a chunked binary result, usage units that are not tokens, and a
+model description that says what a model is for, which runtime serves it
+and which extra files it needs.
+
+## Public contract
+
+Both endpoints are OpenAI's, on the mesh gateway and on the daemon's
+local API, with the same validation on both.
+
+### `POST /v1/audio/speech`
+
+```json
+{"model": "flock/kokoro-82m", "input": "Hello from the mesh.", "voice": "af_heart",
+ "response_format": "wav", "speed": 1.0}
+```
+
+- `model` (required): a catalog id or `flock/<id>` alias of a model of
+  kind speech. Any other model is `404 model_not_found`, naming the
+  endpoint that serves it.
+- `input` (required): 1 to 4096 Unicode code points. Longer is
+  `400 input_too_long`.
+- `voice` (required): one of the voices the model's catalog entry lists;
+  otherwise `400 invalid_voice` with the list.
+- `response_format`: one of the formats the model's catalog entry lists
+  (from `wav`, `pcm`, `mp3`, `opus`, `flac`); otherwise
+  `400 unsupported_format`. Default: `mp3` when the model serves it,
+  else `wav`. **Open:** which formats the first runtime encodes.
+- `speed`: 0.25 to 4.0, default 1.0.
+- The response body is the audio file itself, with its `Content-Type`,
+  written as the pieces arrive. `X-Flock-Node`, `X-Flock-Tier` and
+  `X-Flock-Request-Id` as on chat.
+- Unknown fields are ignored, as on the chat endpoints.
+
+### `POST /v1/images/generations`
+
+```json
+{"model": "flock/flux.1-schnell", "prompt": "a lighthouse at dusk, oil painting",
+ "size": "1024x1024", "seed": 7}
+```
+
+- `model` (required): a model of kind image.
+- `prompt` (required): 1 to 4000 code points.
+- `size`: `"<width>x<height>"`, one of the sizes the model's catalog
+  entry allows; default the entry's default. Otherwise
+  `400 unsupported_size` with the list.
+- `n`: 1. Anything else is `400 unsupported_n`.
+- `response_format`: `b64_json` (the default here). `url` is
+  `400 unsupported_response_format`: nothing on the mesh hosts files.
+- `seed` (extension): the generation seed. Omitted, the gateway picks
+  one. Either way the response says which was used.
+- `negative_prompt` (extension), `output_format`: `png` (default) or
+  `jpeg`.
+- Steps and guidance are the model's catalog values and cannot be set:
+  the price assumes them.
+- Response: `{"created": …, "data": [{"b64_json": "…"}], "seed": 7,
+  "usage": {"images": 1, "megapixels": 1.05}}`.
+
+### Errors both share
+
+`503 no_capacity` / `model_warming` with `Retry-After` exactly as chat;
+`422 invalid_input` when the runtime itself refuses the input (text it
+cannot speak, a size it cannot produce): the request is not retried on
+another node and the node is not penalised.
+
+## Wire
+
+### Kinds and inputs (`flock/types/v1`)
+
+- `RequestKind`: `REQUEST_KIND_SPEECH = 5`, `REQUEST_KIND_IMAGE = 6`.
+- `SpeechInput { text, voice, format, speed, language }` and
+  `ImageInput { prompt, negative_prompt, width, height, steps, guidance,
+  seed, format }`.
+- **The gateway resolves every default before routing.** A node is told
+  exactly what to produce (speed never 0, seed never 0, steps and
+  guidance always the catalog's), so two nodes given the same request are
+  given the same work.
+- `DispatchRequest.speech = 12`, `.image = 13`. The dispatch signature
+  covers them like every other field.
+
+### Result: `MediaChunk` (`flock/tunnel/v1`), `NodeMessage.media_chunk = 11`
+
+A file, in order, in pieces of at most 256 KiB. No message holds a whole
+file, so the gRPC message limits (64 MiB into a node, the 4 MiB default
+back out of one) never bound a result and need no change.
+
+A dispatch is answered by one or more chunks:
+
+| Shape | Fields | Meaning |
+|---|---|---|
+| data | `data`, and on the first one `mime` and `info` | the next piece of the file |
+| progress | no `data`, `done = false`, `progress_permille` | working, nothing to send yet |
+| done | `done = true`, `usage`; `data` may be empty | the last message |
+| error | `error`, optionally `invalid_input` | failed |
+
+A node sends a progress chunk at least every 10 seconds while it has
+sent no data. That is what tells the coordinator a node generating an
+image for a minute from a dead one.
+
+### Control (`flock/control/v1`)
+
+`rpc RouteMedia(RouteMediaRequest) returns (stream RouteMediaChunk)`. The
+request carries the input in a `oneof` (which says the kind); the chunks
+mirror `MediaChunk`, and the last one adds `served_by_node_id` and
+`latency_ms`. A runtime refusal of the input ends the stream with
+`InvalidArgument`.
+
+The gateway relays speech pieces to the customer as they arrive, and
+collects an image to build its JSON. Once a data piece has been relayed
+a failure ends the response; the request is not silently retried on
+another node (the same rule as chat after the first token).
+
+### Clocks
+
+A media attempt uses the three clocks chat does, with progress counting
+as life:
+
+- first sign of life (dispatch accepted, then a data or progress chunk):
+  `first_token_timeout_ms`;
+- silence between chunks, data or progress: `dispatch_timeout_ms`;
+- the whole answer: `generation_timeout_ms`.
+
+## Models and runtimes
+
+`ModelSpec` gains:
+
+- `kind` (`ModelKind`: chat, embedding, decision, speech, image).
+  Unspecified means "as the `embeddings` / `decision` booleans say",
+  which stay for daemons that predate the field.
+- `runtime`: the runtime family that serves the model; `""` is
+  `llamacpp`. **Open:** the family names for speech and image, set when
+  the spikes settle the runtimes.
+- `files` (`ArtifactFile { role, url, sha256, size_bytes }`): the further
+  files a model needs. Roles: `voices` (speech); `vae`, `text_encoder`,
+  `text_encoder_2`, `llm` (image). Verified like every other file, stored
+  beside the main artifact under their upstream names, not counted in
+  `size_bytes` (as `mmproj` is not).
+- For speech and image models `min_vram_mb` / `min_ram_mb` are the loaded
+  footprint the catalog declares. Nothing is derived from `params_b` or
+  `context_length`: those models have no KV cache.
+
+`CapabilityProfile.runtimes` (`RuntimeBuild { runtime, build_id }`) lists
+every runtime family a node can run on its lane. `runtime_build_id`
+stays the llama.cpp build, so the fingerprint tuple and everything keyed
+on it are unchanged.
+
+A model is placed on a node, and a request routed to it, only when the
+node lists the model's `runtime` and runs a daemon that knows the kind.
+
+## Usage and billing
+
+`Usage` gains `input_characters`, `output_audio_ms` (speech) and
+`output_images`, `output_pixels` (image); zero for every other kind.
+
+**The control plane computes what it bills from the request, never from
+the node's report.** It has the text (characters) and the size (pixels)
+before it routes. A node's `Usage` is a cross-check and a record. So
+there is nothing to over-report: the inflated-token cheat has no
+counterpart here.
+
+- Speech: per million input characters (Unicode code points of `input`).
+- Image: per image, by output megapixels (`width × height / 1e6`).
+
+The rates, and whether the batch and surge multipliers apply, are
+teraflock/docs#48 and land in SPEC §7 before any catalog entry carries a
+price.
+
+## Trust
+
+Media kinds are exempt from canary duplication, fingerprint challenges
+and the tok/s timing envelope for now (epic decision 5): there is no
+`Challenge` variant for them, and the coordinator does not queue a trust
+job. Every node is first-party today. How outside nodes are verified
+(seeded references on the same runtime build and lane, a perceptual or
+embedding comparison) is designed before outside nodes serve these
+kinds, and will be its own note.
+
+What still applies: dispatch failures, the rejection guard, the
+synthetic health canary (a tiny request per model, pass or fail on
+whether a well-formed file comes back).
+
+## Compatibility
+
+| Old side | What happens |
+|---|---|
+| Daemon without the kinds | Never sent one: placement and routing gate on the daemon version and on `runtimes`. (It would treat an unknown kind as chat.) |
+| Daemon without `ModelSpec.kind` | Unaffected: `embeddings` / `decision` are still set. It is never assigned a speech or image model. |
+| Coordinator without `RouteMedia` | The gateway gets `Unimplemented` and answers `503`. Deploy coordinator and gateway together, as always. |
+| Coordinator without `MediaChunk` | Never dispatches a media kind, so never receives one. |
+
+## Not in this change
+
+Speech to text, voice cloning, image editing (`/v1/images/edits`),
+image-to-image, more than one image per request, video, result files
+behind URLs, a `Challenge` for media kinds, batch support for the two
+endpoints.

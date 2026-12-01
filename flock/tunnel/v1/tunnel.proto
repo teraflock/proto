@@ -64,6 +64,7 @@ message NodeMessage {
     EmbeddingResult embedding_result = 8;
     DecisionResult decision_result = 9;
     BudgetUpdate budget_update = 10;
+    MediaChunk media_chunk = 11;
   }
 }
 
@@ -147,6 +148,40 @@ message DecisionResult {
   bool invalid_input = 5;
 }
 
+// MediaChunk carries the result of a kind=SPEECH or kind=IMAGE dispatch:
+// a file, in order, in pieces. No message holds a whole file, so the
+// size of an answer is not bounded by a message limit.
+//
+// A dispatch is answered by one or more MediaChunks and ends with one
+// that has done=true (or error set). Three shapes:
+//   - data: the next piece of the file (at most MediaChunkMaxBytes,
+//     256 KiB). The first data chunk carries mime and, where known, info.
+//   - progress: no data, done=false. The node is working and has nothing
+//     to send yet (an image takes seconds to minutes and appears all at
+//     once). A node sends one at least every 10 seconds while it has sent
+//     no data, so the coordinator can tell a working node from a dead one.
+//   - done: the last message; data may be empty. Carries usage.
+message MediaChunk {
+  string request_id = 1;
+  bytes data = 2;
+  // On the first data chunk: "audio/wav", "audio/mpeg", "audio/ogg",
+  // "audio/flac", "audio/pcm", "image/png", "image/jpeg".
+  string mime = 3;
+  flock.types.v1.MediaInfo info = 4;
+  // How far along the node is, 0..1000, never decreasing; 0 when the
+  // runtime cannot say.
+  uint32 progress_permille = 5;
+  bool done = 6;
+  flock.types.v1.Usage usage = 7; // with done
+  string error = 8;
+  // True when the runtime refused the input itself (a voice the model
+  // does not have, a size it cannot produce, text it cannot speak):
+  // retrying on another node cannot help and the node is not at fault,
+  // so the coordinator stops without a penalty and the gateway answers
+  // 422. `error` carries the runtime's reason.
+  bool invalid_input = 9;
+}
+
 message ChallengeResponse {
   string challenge_id = 1;
   string output = 2;
@@ -220,6 +255,8 @@ message DispatchRequest {
   google.protobuf.Timestamp deadline = 9;
   bytes signature = 10;
   flock.types.v1.DecisionInput decision = 11;      // kind=DECISION
+  flock.types.v1.SpeechInput speech = 12;          // kind=SPEECH
+  flock.types.v1.ImageInput image = 13;            // kind=IMAGE
 }
 
 message CancelRequest {

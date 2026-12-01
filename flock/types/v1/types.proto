@@ -32,9 +32,26 @@ message CapabilityProfile {
   double bandwidth_down_mbps = 8;
   double bandwidth_up_mbps = 9;
   string daemon_version = 10;
-  // Pinned llama.cpp (or other) runtime artifact identifier; part of the
-  // fingerprint trust tuple (model_sha, quant, runtime_build_id).
+  // Pinned llama.cpp runtime artifact identifier; part of the fingerprint
+  // trust tuple (model_sha, quant, runtime_build_id). It stays the
+  // llama.cpp build for every daemon; the other runtime families a node
+  // can run are in `runtimes`.
   string runtime_build_id = 11;
+  // Every runtime family this node can run on its lane, with the build it
+  // would use: the llama.cpp one again, plus one entry per other family
+  // (speech, image generation) whose manifest has an artifact for this
+  // os/arch/accelerator. A model is placed on, and a request routed to, a
+  // node only when its ModelSpec.runtime is listed here. Empty from a
+  // daemon that predates the field: it runs llama.cpp only (design note
+  // 2026-11-30-media-output).
+  repeated RuntimeBuild runtimes = 12;
+}
+
+// RuntimeBuild names one runtime family a node can run and the pinned
+// build of it.
+message RuntimeBuild {
+  string runtime = 1;  // family, as in ModelSpec.runtime: "llamacpp", ...
+  string build_id = 2; // that family's runtime_build_id
 }
 
 // ArtifactPart is one pinned file of a multi-file model artifact: a shard
@@ -45,6 +62,35 @@ message ArtifactPart {
   string url = 1;    // direct download URL; basename is kept on disk verbatim
   string sha256 = 2; // hash of this file; daemon refuses to serve on mismatch
   uint64 size_bytes = 3;
+}
+
+// ArtifactFile is one more pinned file a model needs next to its main
+// artifact, with the role it plays for the runtime: the voice pack of a
+// speech model, the VAE and the text encoders of an image model. Verified
+// like every other file; stored beside the main artifact under its
+// upstream basename.
+message ArtifactFile {
+  // What the runtime uses the file for. The vocabulary is the runtime
+  // adapter's (design note 2026-11-30-media-output): "voices"; "vae",
+  // "text_encoder", "text_encoder_2", "llm" for image models.
+  string role = 1;
+  string url = 2;
+  string sha256 = 3;
+  uint64 size_bytes = 4;
+}
+
+// ModelKind is what a model is served for. UNSPECIFIED is every model
+// from before the field: chat, unless ModelSpec.embeddings or
+// ModelSpec.decision says otherwise.
+enum ModelKind {
+  MODEL_KIND_UNSPECIFIED = 0;
+  MODEL_KIND_CHAT = 1;
+  MODEL_KIND_EMBEDDING = 2;
+  MODEL_KIND_DECISION = 3;
+  // Text to speech, served for /v1/audio/speech (kind=SPEECH).
+  MODEL_KIND_SPEECH = 4;
+  // Image generation, served for /v1/images/generations (kind=IMAGE).
+  MODEL_KIND_IMAGE = 5;
 }
 
 // ModelSpec identifies one downloadable quantized model artifact.
@@ -91,6 +137,20 @@ message ModelSpec {
   // predates this field cannot serve such a model; placement gates on
   // CapabilityProfile.daemon_version (design note 2026-10-03).
   bool decision = 16;
+  // What the model is served for. Set for every model by a control plane
+  // that knows the field (and consistent with `embeddings` / `decision`,
+  // which stay for daemons that predate it). SPEECH and IMAGE models are
+  // only ever sent to daemons that understand them.
+  ModelKind kind = 17;
+  // The runtime family that serves the model; "" is "llamacpp". A daemon
+  // loads the model with that family's adapter and refuses an assignment
+  // for a family it does not have.
+  string runtime = 18;
+  // Further files the model needs, by role (voices; VAE, text encoders).
+  // Not counted in size_bytes, like mmproj. For SPEECH and IMAGE models
+  // min_vram_mb / min_ram_mb are the loaded footprint the catalog
+  // declares: nothing is derived from params_b or context_length.
+  repeated ArtifactFile files = 19;
 }
 
 // ResourceBudget is the operator-configured ceiling the governor enforces.
@@ -177,6 +237,63 @@ enum RequestKind {
   // Typed decision (TypeSafe "System One" API, /v1/systemone): input is a
   // DecisionInput, the result a list of DecisionAnswer. Never streamed.
   REQUEST_KIND_DECISION = 4;
+  // Text to speech (/v1/audio/speech): input is a SpeechInput, the result
+  // an audio file delivered as MediaChunks.
+  REQUEST_KIND_SPEECH = 5;
+  // Image generation (/v1/images/generations): input is an ImageInput,
+  // the result an image file delivered as MediaChunks.
+  REQUEST_KIND_IMAGE = 6;
+}
+
+// ---- media output (kind=SPEECH, kind=IMAGE) ----
+//
+// The gateway resolves every default before routing (the model's default
+// voice speed, image size, step count, guidance), so a node is told
+// exactly what to produce and two nodes are told the same thing.
+
+// SpeechInput is one text-to-speech request.
+message SpeechInput {
+  // The text to speak, as the customer sent it (UTF-8). It is what the
+  // request is billed on: its length in Unicode code points.
+  string text = 1;
+  // A voice id from the model's catalog entry ("af_heart").
+  string voice = 2;
+  // The audio container to return: "wav", "pcm" (16-bit little-endian
+  // mono at the model's sample rate), "mp3", "opus", "flac". The gateway
+  // only asks for a format the model's catalog entry lists.
+  string format = 3;
+  // Speaking rate, 1.0 = the voice's own. Never 0 on the wire.
+  double speed = 4;
+  // Optional BCP-47 language of the text when the voice does not settle
+  // it; "" lets the runtime take it from the voice.
+  string language = 5;
+}
+
+// ImageInput is one image-generation request, for one image.
+message ImageInput {
+  string prompt = 1;
+  string negative_prompt = 2; // "" = none
+  // Output size in pixels: one of the sizes the model's catalog entry
+  // allows. It is what the request is billed on.
+  uint32 width = 3;
+  uint32 height = 4;
+  // Denoising steps and guidance scale: the model's catalog values. A
+  // customer cannot change them (the price assumes them).
+  uint32 steps = 5;
+  double guidance = 6;
+  // Seed of the generation. Never 0 on the wire: the gateway picks one
+  // when the customer gave none, and returns it.
+  uint64 seed = 7;
+  // The file format to return: "png" or "jpeg".
+  string format = 8;
+}
+
+// MediaInfo describes one output file, where the runtime knows it.
+message MediaInfo {
+  uint32 width = 1;       // image: pixels
+  uint32 height = 2;
+  uint32 duration_ms = 3; // audio: length of the whole file, when known
+  uint32 sample_rate = 4; // audio: Hz
 }
 
 // ---- typed decisions (kind=DECISION) ----
@@ -263,6 +380,19 @@ enum FinishReason {
 message Usage {
   uint32 prompt_tokens = 1;
   uint32 completion_tokens = 2;
+  // Units of the kinds that are not metered in tokens; zero for every
+  // other kind. The control plane computes the billable ones itself from
+  // the request (it has the text and the size), so a node's report of
+  // them is a cross-check and never the basis of a charge (design note
+  // 2026-11-30-media-output).
+  //
+  // kind=SPEECH: Unicode code points of SpeechInput.text.
+  uint32 input_characters = 3;
+  // kind=SPEECH: milliseconds of audio produced.
+  uint32 output_audio_ms = 4;
+  // kind=IMAGE: images produced, and their pixels (width x height, summed).
+  uint32 output_images = 5;
+  uint64 output_pixels = 6;
 }
 
 // NodeState as reported in heartbeats.

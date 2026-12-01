@@ -21,6 +21,12 @@ service ControlService {
   // RouteDecision is the non-streaming typed-decision path (/v1/systemone).
   rpc RouteDecision(RouteDecisionRequest) returns (RouteDecisionResponse);
 
+  // RouteMedia serves one kind=SPEECH or kind=IMAGE request and streams
+  // the file back in pieces (/v1/audio/speech, /v1/images/generations).
+  // An input the runtime itself refuses ends with InvalidArgument: no
+  // retry, no penalty.
+  rpc RouteMedia(RouteMediaRequest) returns (stream RouteMediaChunk);
+
   // ListNodes returns registry + live state for ops tooling and the console.
   rpc ListNodes(ListNodesRequest) returns (ListNodesResponse);
 
@@ -111,6 +117,36 @@ message RouteDecisionResponse {
   string served_by_node_id = 3;
   // Wall time the node took, for the latency the console shows.
   uint32 latency_ms = 4;
+}
+
+message RouteMediaRequest {
+  string request_id = 1;
+  string model_id = 2;
+  flock.types.v1.Tier tier = 3;
+  // Exactly one, and it says the kind.
+  oneof input {
+    flock.types.v1.SpeechInput speech = 4;
+    flock.types.v1.ImageInput image = 5;
+  }
+  // "interactive" or "batch", as RouteRequest.latency_class.
+  string latency_class = 6;
+  uint32 max_latency_ms = 7;
+}
+
+// RouteMediaChunk mirrors the tunnel's MediaChunk towards the gateway.
+// Data chunks arrive in order; progress chunks (no data, not done) may
+// arrive before the first of them; the last chunk has done=true.
+message RouteMediaChunk {
+  bytes data = 1;
+  string mime = 2; // on the first data chunk
+  flock.types.v1.MediaInfo info = 3;
+  uint32 progress_permille = 4;
+  bool done = 5;
+  // With done: the node's own count (a cross-check, see Usage), which
+  // node served, and the wall time it took.
+  flock.types.v1.Usage usage = 6;
+  string served_by_node_id = 7;
+  uint32 latency_ms = 8;
 }
 
 message ListNodesRequest {
