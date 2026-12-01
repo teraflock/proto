@@ -25,6 +25,7 @@ const (
 	ControlService_ListNodes_FullMethodName      = "/flock.control.v1.ControlService/ListNodes"
 	ControlService_FleetStatus_FullMethodName    = "/flock.control.v1.ControlService/FleetStatus"
 	ControlService_ReinstateNode_FullMethodName  = "/flock.control.v1.ControlService/ReinstateNode"
+	ControlService_UnlinkNode_FullMethodName     = "/flock.control.v1.ControlService/UnlinkNode"
 )
 
 // ControlServiceClient is the client API for ControlService service.
@@ -54,6 +55,19 @@ type ControlServiceClient interface {
 	// dial after this call is admitted. Any session the node still holds is
 	// closed so it returns through Hello with fresh state.
 	ReinstateNode(ctx context.Context, in *ReinstateNodeRequest, opts ...grpc.CallOption) (*ReinstateNodeResponse, error)
+	// UnlinkNode detaches a node from its operator, from the admin console
+	// or from the operator's own console. The node's durable status becomes
+	// "unlinked" (its row and operator_id stay: earnings and request history
+	// point at it), it leaves the live registry, and any session it holds is
+	// closed. Its Hellos and cert rotations are refused from then on; the
+	// daemon keeps redialing with backoff and is refused each time. The same
+	// machine key can be claimed again with a fresh claim code (`tera login
+	// --claim-code <code>`), by this operator or another one, and enrolls
+	// into probation.
+	// A banned node cannot be unlinked: that would let a fresh claim launder
+	// the ban. Unlinking an already unlinked node succeeds and changes
+	// nothing.
+	UnlinkNode(ctx context.Context, in *UnlinkNodeRequest, opts ...grpc.CallOption) (*UnlinkNodeResponse, error)
 }
 
 type controlServiceClient struct {
@@ -133,6 +147,16 @@ func (c *controlServiceClient) ReinstateNode(ctx context.Context, in *ReinstateN
 	return out, nil
 }
 
+func (c *controlServiceClient) UnlinkNode(ctx context.Context, in *UnlinkNodeRequest, opts ...grpc.CallOption) (*UnlinkNodeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UnlinkNodeResponse)
+	err := c.cc.Invoke(ctx, ControlService_UnlinkNode_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ControlServiceServer is the server API for ControlService service.
 // All implementations must embed UnimplementedControlServiceServer
 // for forward compatibility.
@@ -160,6 +184,19 @@ type ControlServiceServer interface {
 	// dial after this call is admitted. Any session the node still holds is
 	// closed so it returns through Hello with fresh state.
 	ReinstateNode(context.Context, *ReinstateNodeRequest) (*ReinstateNodeResponse, error)
+	// UnlinkNode detaches a node from its operator, from the admin console
+	// or from the operator's own console. The node's durable status becomes
+	// "unlinked" (its row and operator_id stay: earnings and request history
+	// point at it), it leaves the live registry, and any session it holds is
+	// closed. Its Hellos and cert rotations are refused from then on; the
+	// daemon keeps redialing with backoff and is refused each time. The same
+	// machine key can be claimed again with a fresh claim code (`tera login
+	// --claim-code <code>`), by this operator or another one, and enrolls
+	// into probation.
+	// A banned node cannot be unlinked: that would let a fresh claim launder
+	// the ban. Unlinking an already unlinked node succeeds and changes
+	// nothing.
+	UnlinkNode(context.Context, *UnlinkNodeRequest) (*UnlinkNodeResponse, error)
 	mustEmbedUnimplementedControlServiceServer()
 }
 
@@ -187,6 +224,9 @@ func (UnimplementedControlServiceServer) FleetStatus(context.Context, *FleetStat
 }
 func (UnimplementedControlServiceServer) ReinstateNode(context.Context, *ReinstateNodeRequest) (*ReinstateNodeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReinstateNode not implemented")
+}
+func (UnimplementedControlServiceServer) UnlinkNode(context.Context, *UnlinkNodeRequest) (*UnlinkNodeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UnlinkNode not implemented")
 }
 func (UnimplementedControlServiceServer) mustEmbedUnimplementedControlServiceServer() {}
 func (UnimplementedControlServiceServer) testEmbeddedByValue()                        {}
@@ -310,6 +350,24 @@ func _ControlService_ReinstateNode_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ControlService_UnlinkNode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnlinkNodeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ControlServiceServer).UnlinkNode(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ControlService_UnlinkNode_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ControlServiceServer).UnlinkNode(ctx, req.(*UnlinkNodeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ControlService_ServiceDesc is the grpc.ServiceDesc for ControlService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -336,6 +394,10 @@ var ControlService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReinstateNode",
 			Handler:    _ControlService_ReinstateNode_Handler,
+		},
+		{
+			MethodName: "UnlinkNode",
+			Handler:    _ControlService_UnlinkNode_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

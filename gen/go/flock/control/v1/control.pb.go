@@ -916,6 +916,114 @@ func (x *ReinstateNodeResponse) GetNode() *NodeSummary {
 	return nil
 }
 
+type UnlinkNodeRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	NodeId string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	Reason string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"` // audit trail; free text ("machine sold")
+	// operator_id, when set, must be the node's operator, or the call fails
+	// as not found (the operator console passes the signed-in operator, so
+	// one operator cannot unlink, or discover, another's node). Empty for
+	// the admin console.
+	OperatorId    string `protobuf:"bytes,3,opt,name=operator_id,json=operatorId,proto3" json:"operator_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnlinkNodeRequest) Reset() {
+	*x = UnlinkNodeRequest{}
+	mi := &file_flock_control_v1_control_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnlinkNodeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnlinkNodeRequest) ProtoMessage() {}
+
+func (x *UnlinkNodeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_control_v1_control_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnlinkNodeRequest.ProtoReflect.Descriptor instead.
+func (*UnlinkNodeRequest) Descriptor() ([]byte, []int) {
+	return file_flock_control_v1_control_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *UnlinkNodeRequest) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *UnlinkNodeRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *UnlinkNodeRequest) GetOperatorId() string {
+	if x != nil {
+		return x.OperatorId
+	}
+	return ""
+}
+
+type UnlinkNodeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Node          *NodeSummary           `protobuf:"bytes,1,opt,name=node,proto3" json:"node,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnlinkNodeResponse) Reset() {
+	*x = UnlinkNodeResponse{}
+	mi := &file_flock_control_v1_control_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnlinkNodeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnlinkNodeResponse) ProtoMessage() {}
+
+func (x *UnlinkNodeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_control_v1_control_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnlinkNodeResponse.ProtoReflect.Descriptor instead.
+func (*UnlinkNodeResponse) Descriptor() ([]byte, []int) {
+	return file_flock_control_v1_control_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *UnlinkNodeResponse) GetNode() *NodeSummary {
+	if x != nil {
+		return x.Node
+	}
+	return nil
+}
+
 type ModelFleetStatus struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	ModelId          string                 `protobuf:"bytes,1,opt,name=model_id,json=modelId,proto3" json:"model_id,omitempty"`
@@ -931,7 +1039,7 @@ type ModelFleetStatus struct {
 
 func (x *ModelFleetStatus) Reset() {
 	*x = ModelFleetStatus{}
-	mi := &file_flock_control_v1_control_proto_msgTypes[12]
+	mi := &file_flock_control_v1_control_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -943,7 +1051,7 @@ func (x *ModelFleetStatus) String() string {
 func (*ModelFleetStatus) ProtoMessage() {}
 
 func (x *ModelFleetStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_control_v1_control_proto_msgTypes[12]
+	mi := &file_flock_control_v1_control_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -956,7 +1064,7 @@ func (x *ModelFleetStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelFleetStatus.ProtoReflect.Descriptor instead.
 func (*ModelFleetStatus) Descriptor() ([]byte, []int) {
-	return file_flock_control_v1_control_proto_rawDescGZIP(), []int{12}
+	return file_flock_control_v1_control_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ModelFleetStatus) GetModelId() string {
@@ -1019,7 +1127,7 @@ type FleetStatusResponse struct {
 
 func (x *FleetStatusResponse) Reset() {
 	*x = FleetStatusResponse{}
-	mi := &file_flock_control_v1_control_proto_msgTypes[13]
+	mi := &file_flock_control_v1_control_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1031,7 +1139,7 @@ func (x *FleetStatusResponse) String() string {
 func (*FleetStatusResponse) ProtoMessage() {}
 
 func (x *FleetStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_control_v1_control_proto_msgTypes[13]
+	mi := &file_flock_control_v1_control_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1044,7 +1152,7 @@ func (x *FleetStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FleetStatusResponse.ProtoReflect.Descriptor instead.
 func (*FleetStatusResponse) Descriptor() ([]byte, []int) {
-	return file_flock_control_v1_control_proto_rawDescGZIP(), []int{13}
+	return file_flock_control_v1_control_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *FleetStatusResponse) GetModels() []*ModelFleetStatus {
@@ -1155,6 +1263,13 @@ const file_flock_control_v1_control_proto_rawDesc = "" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\"J\n" +
 	"\x15ReinstateNodeResponse\x121\n" +
+	"\x04node\x18\x01 \x01(\v2\x1d.flock.control.v1.NodeSummaryR\x04node\"e\n" +
+	"\x11UnlinkNodeRequest\x12\x17\n" +
+	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x1f\n" +
+	"\voperator_id\x18\x03 \x01(\tR\n" +
+	"operatorId\"G\n" +
+	"\x12UnlinkNodeResponse\x121\n" +
 	"\x04node\x18\x01 \x01(\v2\x1d.flock.control.v1.NodeSummaryR\x04node\"\x8d\x02\n" +
 	"\x10ModelFleetStatus\x12\x19\n" +
 	"\bmodel_id\x18\x01 \x01(\tR\amodelId\x12\x1f\n" +
@@ -1168,14 +1283,16 @@ const file_flock_control_v1_control_proto_rawDesc = "" +
 	"\x13FleetStatusResponse\x12:\n" +
 	"\x06models\x18\x01 \x03(\v2\".flock.control.v1.ModelFleetStatusR\x06models\x12!\n" +
 	"\fnodes_online\x18\x02 \x01(\rR\vnodesOnline\x12'\n" +
-	"\x0fnodes_probation\x18\x03 \x01(\rR\x0enodesProbation2\xb4\x04\n" +
+	"\x0fnodes_probation\x18\x03 \x01(\rR\x0enodesProbation2\x8d\x05\n" +
 	"\x0eControlService\x12G\n" +
 	"\x05Route\x12\x1e.flock.control.v1.RouteRequest\x1a\x1c.flock.control.v1.RouteChunk0\x01\x12c\n" +
 	"\x0eRouteEmbedding\x12'.flock.control.v1.RouteEmbeddingRequest\x1a(.flock.control.v1.RouteEmbeddingResponse\x12`\n" +
 	"\rRouteDecision\x12&.flock.control.v1.RouteDecisionRequest\x1a'.flock.control.v1.RouteDecisionResponse\x12T\n" +
 	"\tListNodes\x12\".flock.control.v1.ListNodesRequest\x1a#.flock.control.v1.ListNodesResponse\x12Z\n" +
 	"\vFleetStatus\x12$.flock.control.v1.FleetStatusRequest\x1a%.flock.control.v1.FleetStatusResponse\x12`\n" +
-	"\rReinstateNode\x12&.flock.control.v1.ReinstateNodeRequest\x1a'.flock.control.v1.ReinstateNodeResponseB>Z<github.com/teraflock/proto/gen/go/flock/control/v1;controlv1b\x06proto3"
+	"\rReinstateNode\x12&.flock.control.v1.ReinstateNodeRequest\x1a'.flock.control.v1.ReinstateNodeResponse\x12W\n" +
+	"\n" +
+	"UnlinkNode\x12#.flock.control.v1.UnlinkNodeRequest\x1a$.flock.control.v1.UnlinkNodeResponseB>Z<github.com/teraflock/proto/gen/go/flock/control/v1;controlv1b\x06proto3"
 
 var (
 	file_flock_control_v1_control_proto_rawDescOnce sync.Once
@@ -1189,7 +1306,7 @@ func file_flock_control_v1_control_proto_rawDescGZIP() []byte {
 	return file_flock_control_v1_control_proto_rawDescData
 }
 
-var file_flock_control_v1_control_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_flock_control_v1_control_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_flock_control_v1_control_proto_goTypes = []any{
 	(*RouteRequest)(nil),           // 0: flock.control.v1.RouteRequest
 	(*RouteChunk)(nil),             // 1: flock.control.v1.RouteChunk
@@ -1203,60 +1320,65 @@ var file_flock_control_v1_control_proto_goTypes = []any{
 	(*FleetStatusRequest)(nil),     // 9: flock.control.v1.FleetStatusRequest
 	(*ReinstateNodeRequest)(nil),   // 10: flock.control.v1.ReinstateNodeRequest
 	(*ReinstateNodeResponse)(nil),  // 11: flock.control.v1.ReinstateNodeResponse
-	(*ModelFleetStatus)(nil),       // 12: flock.control.v1.ModelFleetStatus
-	(*FleetStatusResponse)(nil),    // 13: flock.control.v1.FleetStatusResponse
-	(v1.RequestKind)(0),            // 14: flock.types.v1.RequestKind
-	(v1.Tier)(0),                   // 15: flock.types.v1.Tier
-	(*v1.GenerationParams)(nil),    // 16: flock.types.v1.GenerationParams
-	(*v1.ChatMessage)(nil),         // 17: flock.types.v1.ChatMessage
-	(v1.FinishReason)(0),           // 18: flock.types.v1.FinishReason
-	(*v1.Usage)(nil),               // 19: flock.types.v1.Usage
-	(*v1.DecisionInput)(nil),       // 20: flock.types.v1.DecisionInput
-	(*v1.DecisionAnswer)(nil),      // 21: flock.types.v1.DecisionAnswer
-	(v1.NodeState)(0),              // 22: flock.types.v1.NodeState
-	(*v1.CapabilityProfile)(nil),   // 23: flock.types.v1.CapabilityProfile
-	(*v1.ModelState)(nil),          // 24: flock.types.v1.ModelState
-	(*timestamppb.Timestamp)(nil),  // 25: google.protobuf.Timestamp
-	(*v1.ResourceBudget)(nil),      // 26: flock.types.v1.ResourceBudget
+	(*UnlinkNodeRequest)(nil),      // 12: flock.control.v1.UnlinkNodeRequest
+	(*UnlinkNodeResponse)(nil),     // 13: flock.control.v1.UnlinkNodeResponse
+	(*ModelFleetStatus)(nil),       // 14: flock.control.v1.ModelFleetStatus
+	(*FleetStatusResponse)(nil),    // 15: flock.control.v1.FleetStatusResponse
+	(v1.RequestKind)(0),            // 16: flock.types.v1.RequestKind
+	(v1.Tier)(0),                   // 17: flock.types.v1.Tier
+	(*v1.GenerationParams)(nil),    // 18: flock.types.v1.GenerationParams
+	(*v1.ChatMessage)(nil),         // 19: flock.types.v1.ChatMessage
+	(v1.FinishReason)(0),           // 20: flock.types.v1.FinishReason
+	(*v1.Usage)(nil),               // 21: flock.types.v1.Usage
+	(*v1.DecisionInput)(nil),       // 22: flock.types.v1.DecisionInput
+	(*v1.DecisionAnswer)(nil),      // 23: flock.types.v1.DecisionAnswer
+	(v1.NodeState)(0),              // 24: flock.types.v1.NodeState
+	(*v1.CapabilityProfile)(nil),   // 25: flock.types.v1.CapabilityProfile
+	(*v1.ModelState)(nil),          // 26: flock.types.v1.ModelState
+	(*timestamppb.Timestamp)(nil),  // 27: google.protobuf.Timestamp
+	(*v1.ResourceBudget)(nil),      // 28: flock.types.v1.ResourceBudget
 }
 var file_flock_control_v1_control_proto_depIdxs = []int32{
-	14, // 0: flock.control.v1.RouteRequest.kind:type_name -> flock.types.v1.RequestKind
-	15, // 1: flock.control.v1.RouteRequest.tier:type_name -> flock.types.v1.Tier
-	16, // 2: flock.control.v1.RouteRequest.params:type_name -> flock.types.v1.GenerationParams
-	17, // 3: flock.control.v1.RouteRequest.messages:type_name -> flock.types.v1.ChatMessage
-	18, // 4: flock.control.v1.RouteChunk.finish_reason:type_name -> flock.types.v1.FinishReason
-	19, // 5: flock.control.v1.RouteChunk.usage:type_name -> flock.types.v1.Usage
-	15, // 6: flock.control.v1.RouteEmbeddingRequest.tier:type_name -> flock.types.v1.Tier
-	19, // 7: flock.control.v1.RouteEmbeddingResponse.usage:type_name -> flock.types.v1.Usage
-	15, // 8: flock.control.v1.RouteDecisionRequest.tier:type_name -> flock.types.v1.Tier
-	20, // 9: flock.control.v1.RouteDecisionRequest.input:type_name -> flock.types.v1.DecisionInput
-	21, // 10: flock.control.v1.RouteDecisionResponse.answers:type_name -> flock.types.v1.DecisionAnswer
-	19, // 11: flock.control.v1.RouteDecisionResponse.usage:type_name -> flock.types.v1.Usage
-	22, // 12: flock.control.v1.NodeSummary.state:type_name -> flock.types.v1.NodeState
-	23, // 13: flock.control.v1.NodeSummary.capability:type_name -> flock.types.v1.CapabilityProfile
-	24, // 14: flock.control.v1.NodeSummary.models:type_name -> flock.types.v1.ModelState
-	25, // 15: flock.control.v1.NodeSummary.last_seen:type_name -> google.protobuf.Timestamp
-	26, // 16: flock.control.v1.NodeSummary.budget:type_name -> flock.types.v1.ResourceBudget
+	16, // 0: flock.control.v1.RouteRequest.kind:type_name -> flock.types.v1.RequestKind
+	17, // 1: flock.control.v1.RouteRequest.tier:type_name -> flock.types.v1.Tier
+	18, // 2: flock.control.v1.RouteRequest.params:type_name -> flock.types.v1.GenerationParams
+	19, // 3: flock.control.v1.RouteRequest.messages:type_name -> flock.types.v1.ChatMessage
+	20, // 4: flock.control.v1.RouteChunk.finish_reason:type_name -> flock.types.v1.FinishReason
+	21, // 5: flock.control.v1.RouteChunk.usage:type_name -> flock.types.v1.Usage
+	17, // 6: flock.control.v1.RouteEmbeddingRequest.tier:type_name -> flock.types.v1.Tier
+	21, // 7: flock.control.v1.RouteEmbeddingResponse.usage:type_name -> flock.types.v1.Usage
+	17, // 8: flock.control.v1.RouteDecisionRequest.tier:type_name -> flock.types.v1.Tier
+	22, // 9: flock.control.v1.RouteDecisionRequest.input:type_name -> flock.types.v1.DecisionInput
+	23, // 10: flock.control.v1.RouteDecisionResponse.answers:type_name -> flock.types.v1.DecisionAnswer
+	21, // 11: flock.control.v1.RouteDecisionResponse.usage:type_name -> flock.types.v1.Usage
+	24, // 12: flock.control.v1.NodeSummary.state:type_name -> flock.types.v1.NodeState
+	25, // 13: flock.control.v1.NodeSummary.capability:type_name -> flock.types.v1.CapabilityProfile
+	26, // 14: flock.control.v1.NodeSummary.models:type_name -> flock.types.v1.ModelState
+	27, // 15: flock.control.v1.NodeSummary.last_seen:type_name -> google.protobuf.Timestamp
+	28, // 16: flock.control.v1.NodeSummary.budget:type_name -> flock.types.v1.ResourceBudget
 	7,  // 17: flock.control.v1.ListNodesResponse.nodes:type_name -> flock.control.v1.NodeSummary
 	7,  // 18: flock.control.v1.ReinstateNodeResponse.node:type_name -> flock.control.v1.NodeSummary
-	12, // 19: flock.control.v1.FleetStatusResponse.models:type_name -> flock.control.v1.ModelFleetStatus
-	0,  // 20: flock.control.v1.ControlService.Route:input_type -> flock.control.v1.RouteRequest
-	2,  // 21: flock.control.v1.ControlService.RouteEmbedding:input_type -> flock.control.v1.RouteEmbeddingRequest
-	4,  // 22: flock.control.v1.ControlService.RouteDecision:input_type -> flock.control.v1.RouteDecisionRequest
-	6,  // 23: flock.control.v1.ControlService.ListNodes:input_type -> flock.control.v1.ListNodesRequest
-	9,  // 24: flock.control.v1.ControlService.FleetStatus:input_type -> flock.control.v1.FleetStatusRequest
-	10, // 25: flock.control.v1.ControlService.ReinstateNode:input_type -> flock.control.v1.ReinstateNodeRequest
-	1,  // 26: flock.control.v1.ControlService.Route:output_type -> flock.control.v1.RouteChunk
-	3,  // 27: flock.control.v1.ControlService.RouteEmbedding:output_type -> flock.control.v1.RouteEmbeddingResponse
-	5,  // 28: flock.control.v1.ControlService.RouteDecision:output_type -> flock.control.v1.RouteDecisionResponse
-	8,  // 29: flock.control.v1.ControlService.ListNodes:output_type -> flock.control.v1.ListNodesResponse
-	13, // 30: flock.control.v1.ControlService.FleetStatus:output_type -> flock.control.v1.FleetStatusResponse
-	11, // 31: flock.control.v1.ControlService.ReinstateNode:output_type -> flock.control.v1.ReinstateNodeResponse
-	26, // [26:32] is the sub-list for method output_type
-	20, // [20:26] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	7,  // 19: flock.control.v1.UnlinkNodeResponse.node:type_name -> flock.control.v1.NodeSummary
+	14, // 20: flock.control.v1.FleetStatusResponse.models:type_name -> flock.control.v1.ModelFleetStatus
+	0,  // 21: flock.control.v1.ControlService.Route:input_type -> flock.control.v1.RouteRequest
+	2,  // 22: flock.control.v1.ControlService.RouteEmbedding:input_type -> flock.control.v1.RouteEmbeddingRequest
+	4,  // 23: flock.control.v1.ControlService.RouteDecision:input_type -> flock.control.v1.RouteDecisionRequest
+	6,  // 24: flock.control.v1.ControlService.ListNodes:input_type -> flock.control.v1.ListNodesRequest
+	9,  // 25: flock.control.v1.ControlService.FleetStatus:input_type -> flock.control.v1.FleetStatusRequest
+	10, // 26: flock.control.v1.ControlService.ReinstateNode:input_type -> flock.control.v1.ReinstateNodeRequest
+	12, // 27: flock.control.v1.ControlService.UnlinkNode:input_type -> flock.control.v1.UnlinkNodeRequest
+	1,  // 28: flock.control.v1.ControlService.Route:output_type -> flock.control.v1.RouteChunk
+	3,  // 29: flock.control.v1.ControlService.RouteEmbedding:output_type -> flock.control.v1.RouteEmbeddingResponse
+	5,  // 30: flock.control.v1.ControlService.RouteDecision:output_type -> flock.control.v1.RouteDecisionResponse
+	8,  // 31: flock.control.v1.ControlService.ListNodes:output_type -> flock.control.v1.ListNodesResponse
+	15, // 32: flock.control.v1.ControlService.FleetStatus:output_type -> flock.control.v1.FleetStatusResponse
+	11, // 33: flock.control.v1.ControlService.ReinstateNode:output_type -> flock.control.v1.ReinstateNodeResponse
+	13, // 34: flock.control.v1.ControlService.UnlinkNode:output_type -> flock.control.v1.UnlinkNodeResponse
+	28, // [28:35] is the sub-list for method output_type
+	21, // [21:28] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_flock_control_v1_control_proto_init() }
@@ -1270,7 +1392,7 @@ func file_flock_control_v1_control_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_flock_control_v1_control_proto_rawDesc), len(file_flock_control_v1_control_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
