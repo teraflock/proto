@@ -35,6 +35,20 @@ service ControlService {
   // dial after this call is admitted. Any session the node still holds is
   // closed so it returns through Hello with fresh state.
   rpc ReinstateNode(ReinstateNodeRequest) returns (ReinstateNodeResponse);
+
+  // UnlinkNode detaches a node from its operator, from the admin console
+  // or from the operator's own console. The node's durable status becomes
+  // "unlinked" (its row and operator_id stay: earnings and request history
+  // point at it), it leaves the live registry, and any session it holds is
+  // closed. Its Hellos and cert rotations are refused from then on; the
+  // daemon keeps redialing with backoff and is refused each time. The same
+  // machine key can be claimed again with a fresh claim code (`tera login
+  // --claim-code <code>`), by this operator or another one, and enrolls
+  // into probation.
+  // A banned node cannot be unlinked: that would let a fresh claim launder
+  // the ban. Unlinking an already unlinked node succeeds and changes
+  // nothing.
+  rpc UnlinkNode(UnlinkNodeRequest) returns (UnlinkNodeResponse);
 }
 
 message RouteRequest {
@@ -138,6 +152,20 @@ message ReinstateNodeRequest {
 }
 
 message ReinstateNodeResponse {
+  NodeSummary node = 1;
+}
+
+message UnlinkNodeRequest {
+  string node_id = 1;
+  string reason = 2; // audit trail; free text ("machine sold")
+  // operator_id, when set, must be the node's operator, or the call fails
+  // as not found (the operator console passes the signed-in operator, so
+  // one operator cannot unlink, or discover, another's node). Empty for
+  // the admin console.
+  string operator_id = 3;
+}
+
+message UnlinkNodeResponse {
   NodeSummary node = 1;
 }
 
