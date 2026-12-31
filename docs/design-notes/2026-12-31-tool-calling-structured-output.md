@@ -48,14 +48,42 @@ off, two small function definitions, against `/v1/chat/completions`:
 
 Two definitions cost 218 prompt tokens.
 
-Not yet tested: reasoning on, `tools` together with `response_format`,
-`qwen3.6-35b-a3b`, any other model, any build but the Mac one. The
-runtimes sub-issue covers these before the contract is final.
+A second round the same day covered reasoning on, `qwen3.6-35b-a3b`
+(same build, Mac), `tools` with `response_format`, and schema features:
 
-The bold rows shape the design: the node, not the runtime alone, has to
-guarantee `required`, a named choice and `none`; an id is not part of
-what two nodes must agree on; a bad schema must come back as the
-customer's error, not the node's.
+- **Forced choice is not enforced by the runtime**, on either model,
+  with reasoning on or off. `required` on a question that needs no tool
+  gives prose; with a strict schema and a request that does not fit it,
+  the model argues instead of calling. A named choice calls the right
+  function but twice unless `parallel_tool_calls` is false.
+- **`none` leaks tool markup** with the definitions present, and also
+  with them removed once the conversation holds an earlier call.
+  Forbidding the template's call-opening token (`logit_bias`, token
+  `<tool_call>` on both models) gives clean text in every case tried.
+- **Forced choice as schema-constrained output works.** The daemon sends
+  no `tools`, describes the functions in a system message, and asks for
+  `{"tool_calls":[{"name","arguments"}]}` under a `json_schema` built from
+  the definitions (`minItems: 1`; `maxItems: 1` for a named choice or
+  `parallel = false`). 12 of 12 on `qwen4`, reasoning on and off: always
+  a call, the named function only, arguments inside the schema (an
+  out-of-range integer was clamped, an enum respected), byte-identical on
+  repeat. On `qwen3.6` 6 of 6 with reasoning off; with reasoning on, 3 of
+  6 spent a 600-token cap reasoning before the answer began.
+- **`tools` with `response_format`** is refused by the runtime with 400.
+- **Schemas.** Accepted and honoured: nested objects, arrays with
+  bounds, `enum`, `const`, nullable types, `$defs` and local `$ref`
+  (recursive too), `anyOf`, `oneOf`, `allOf`, `pattern`, `format: date`,
+  integer ranges, string lengths, a top-level array. Refused with HTTP
+  500 and a message starting "JSON schema error": a remote `$ref`, an
+  unknown `type`. Accepted but **not enforced**: `not`,
+  `patternProperties`, and an empty schema (any object).
+
+Still untested: any lane but Mac arm64, any model but these two.
+
+The findings shape the design: the node, not the runtime alone, keeps
+the promises for `required`, a named choice and `none`; an id is not
+part of what two nodes must agree on; a bad schema is the customer's
+error, not the node's.
 
 ## Wire changes
 
@@ -161,10 +189,23 @@ and the node keeps them whatever the runtime does by itself:
 
 A node that cannot keep the promise for a request ends it with
 `FINISH_REASON_ERROR` and an error the gateway maps to 502; it never
-returns an answer that breaks the mode. How flockd enforces REQUIRED and
-NAMED (a grammar over the runtime, or a runtime fix upstream) is the
-flockd sub-issue's to settle; a model for which it cannot be made
-reliable is not certified for that mode.
+returns an answer that breaks the mode.
+
+How flockd keeps them on llama.cpp (from the spike; not on the wire):
+
+- REQUIRED, NAMED, and any request with a `strict` definition under a
+  forced choice: schema-constrained output as described above, converted
+  to `ToolCallDelta`s. Reasoning is unconstrained and can use up a token
+  cap before the call starts, as it can before any answer; that ends
+  with `FINISH_REASON_LENGTH`, which is what other providers return.
+- NONE: definitions stay in the prompt and the call-opening token of the
+  model's template family is forbidden. The token comes from a small
+  table per family, checked by the certification suite.
+- AUTO with `parallel = false`: the runtime's own `parallel_tool_calls`.
+
+The aim is that a client written for another OpenAI-compatible provider
+behaves the same here (Anderson, 2026-12-31): a forced choice always
+yields a call, even where the model would rather answer in prose.
 
 **Ids.** A node passes on the id the runtime made. Ids are opaque and
 differ between nodes and between runs. Nothing compares them: canary and
@@ -192,9 +233,10 @@ not retried and not penalised.
 
 **Structured output.** `JSON_OBJECT`: the answer's text is one JSON
 value. `JSON_SCHEMA`: it matches the schema. Both constrain `delta`
-only; reasoning is unconstrained. Whether `tools` and a response format
-may be combined is decided by the spike; until it passes, the gateway
-refuses the combination.
+only; reasoning is unconstrained. `tools` together with a response
+format is refused by the gateway with 400 for now: the runtime refuses
+it, and forced choice already uses the schema. It can be lifted for AUTO
+later without a wire change.
 
 ## Gateway rules (not on the wire, recorded here so both sides agree)
 
@@ -209,6 +251,11 @@ refuses the combination.
   `tool_calls` with null content.
 - Schemas are re-serialised as canonical JSON, so two gateways sign the
   same bytes.
+- Schemas (tool parameters and response schemas) may use what the spike
+  showed is enforced. `not`, `patternProperties` and a remote `$ref` are
+  refused with 400 naming the keyword, since the runtime would accept
+  the first two and ignore them. A node's "JSON schema error" for
+  anything that slips through is returned as 400.
 - The legacy `functions` and `function_call` parameters stay refused.
 - Batch lines follow the same rules. `/v1/completions`, embeddings,
   `/v1/systemone` and the media kinds are unaffected.
@@ -254,6 +301,9 @@ A capability flag is set by a test run, never by hand.
   resets fingerprint coverage: promoting a runtime to stable requires a
   passing report for every certified model on the new build. A new model
   or quant enters the catalog with no flags and gains them by a run.
+- **On demand.** The admin console can start a run for one or more
+  models (Anderson, docs#54): it queues the same job the schedule runs
+  and shows the report.
 - **Streamlining after the first two.** The run is scheduled on the
   self-hosted runners for every chat model in the catalog and opens a
   pull request that sets or clears flags from its reports, so certifying
