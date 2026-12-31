@@ -315,6 +315,53 @@ A capability flag is set by a test run, never by hand.
   the rest of the catalog is review, not hand testing. Models are queued
   by traffic.
 
+## As built (2026-12-31)
+
+What the implementations and the first end-to-end run settled, where it
+differs from or adds to the text above:
+
+- **No candidate.** 400 `unsupported_parameter` is returned when nodes
+  have the model ready and none reports `ModelState.tools`. When no node
+  has the model ready at all it is the ordinary 503 `model_cold`: the
+  warm-up may bring a tools node.
+- **Tool history is gated too.** A conversation that holds tool calls or
+  tool results needs the `tools` capability and a tools node even when
+  the request defines no tools, because an older daemon would drop them.
+- **Earlier calls must carry a JSON object.** In an assistant message's
+  `tool_calls`, `function.arguments` must be a string holding one JSON
+  object (empty or missing reads as `{}`); the runtime refuses anything
+  else. So a call that was cut off by the token cap cannot be sent back
+  as received. `ToolCall.arguments_json` "may be invalid JSON" holds for
+  answers only.
+- **`parallel = false` is the node's promise.** Some templates ignore the
+  runtime's switch; the node drops calls after the first.
+- **`strict` is guaranteed under a forced choice only.** Under AUTO the
+  arguments are whatever the model writes.
+- **Forced calls arrive whole.** Under REQUIRED and NAMED each call is one
+  delta (id, name, complete arguments), sent when its JSON closes. Under
+  AUTO the runtime's fragments are relayed.
+- **Usage bound.** The answer text of a request with a response format,
+  like tool-call arguments, is bounded by bytes rather than by one token
+  per relayed chunk: the runtime sends fewer chunks than tokens there.
+- **Error codes** (gateway and local API agree): `invalid_tools`,
+  `too_many_tools`, `tools_too_large`, `invalid_tool_choice`,
+  `invalid_response_format`, `invalid_json_schema`,
+  `unsupported_json_schema`, `invalid_tool_message`,
+  `unsupported_parameter`.
+- **The runtime's refusal** of a schema is HTTP 500 on some templates and
+  400 on others; the node normalises both to `invalid_request`.
+- **Which models report `ModelState.tools`.** A llama.cpp chat model whose
+  template renders tool calls and whose call-opening marker is a single
+  token the daemon knows (`<tool_call>`, `[TOOL_CALLS]`). Others are
+  served on the local API on a best-effort basis and never on the mesh.
+- **NONE is clean on the certified models and weak on small ones.** With
+  the opener forbidden, a 1.5B model sometimes answers with nothing, or
+  writes the call as plain JSON with a stray closing tag. The
+  certification suite catches both and withholds `tools`.
+- **Reasoning effort** (found on the way, not part of the wire): a daemon
+  sends only the levels a model's template lists, and maps "none" to the
+  template's off switch; `qwen4` refused "none" and "medium" before.
+
 ## Compatibility
 
 | Old side | New side | Behaviour |
