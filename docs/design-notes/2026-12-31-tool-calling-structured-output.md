@@ -354,10 +354,28 @@ differs from or adds to the text above:
   template renders tool calls and whose call-opening marker is a single
   token the daemon knows (`<tool_call>`, `[TOOL_CALLS]`). Others are
   served on the local API on a best-effort basis and never on the mesh.
-- **NONE is clean on the certified models and weak on small ones.** With
-  the opener forbidden, a 1.5B model sometimes answers with nothing, or
-  writes the call as plain JSON with a stray closing tag. The
-  certification suite catches both and withholds `tools`.
+- **NONE, second version (flockd PR 84).** Forbidding the opener alone
+  left small models answering with nothing or with a bare JSON call and
+  a stray closing tag, and `qwen4` with reasoning off sometimes produced
+  a junk sentence. The node now keeps the definitions out of the
+  runtime's `tools` altogether: they are system text saying they cannot
+  be called in this reply, earlier calls are still rendered by the
+  template, the family's opener and closer are forbidden when they are
+  single tokens, and a marker the model spells out is stripped from the
+  text. Measured: 63 of 64 clean on a 1.5B model (was 31), 32 of 32 on
+  `qwen4` with reasoning off (was 23). The paragraph under "How flockd
+  keeps them" above describes the first version.
+- **Checked with two real nodes:** a refused schema is not retried and
+  costs neither node anything; an ordinary failure on a tools request is
+  retried on the other node; the sampled canary replays a tool request
+  on the reference and matches with different ids; a v0.11.0 daemon
+  beside a new one never receives a tools request and still serves chat.
+- **Certified so far** (darwin-arm64-metal, llamacpp-b13368-1, suite
+  version 2): `qwen4-35b-a3b` Q4_K_M for all three flags;
+  `qwen3.6-35b-a3b` Q4_K_M for `tools` only. Its forced-choice failures
+  are two reasoning-on cases that reason past a 1500-token cap before the
+  call. Open question for Anderson: whether a forced choice should
+  default to reasoning off when the request does not say.
 - **Reasoning effort** (found on the way, not part of the wire): a daemon
   sends only the levels a model's template lists, and maps "none" to the
   template's off switch; `qwen4` refused "none" and "medium" before.
