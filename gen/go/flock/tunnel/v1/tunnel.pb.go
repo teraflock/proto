@@ -756,9 +756,15 @@ type TokenChunk struct {
 	// 2026-12-31-tool-calling-structured-output). An answer that carries
 	// any ends with FINISH_REASON_TOOL_CALLS, or with FINISH_REASON_LENGTH
 	// when it was cut off inside a call.
-	ToolCalls     []*v1.ToolCallDelta `protobuf:"bytes,9,rep,name=tool_calls,json=toolCalls,proto3" json:"tool_calls,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ToolCalls []*v1.ToolCallDelta `protobuf:"bytes,9,rep,name=tool_calls,json=toolCalls,proto3" json:"tool_calls,omitempty"`
+	// Set with FINISH_REASON_ERROR when the request itself cannot be
+	// served by any node: the runtime refused a tool's parameter schema or
+	// the response schema (error carries its message). The coordinator
+	// does not retry elsewhere and does not hold it against the node; the
+	// customer gets 400. The same idea as EmbeddingResult.invalid_input.
+	InvalidRequest bool `protobuf:"varint,10,opt,name=invalid_request,json=invalidRequest,proto3" json:"invalid_request,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *TokenChunk) Reset() {
@@ -852,6 +858,13 @@ func (x *TokenChunk) GetToolCalls() []*v1.ToolCallDelta {
 		return x.ToolCalls
 	}
 	return nil
+}
+
+func (x *TokenChunk) GetInvalidRequest() bool {
+	if x != nil {
+		return x.InvalidRequest
+	}
+	return false
 }
 
 type EmbeddingResult struct {
@@ -2379,7 +2392,7 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1a\n" +
 	"\baccepted\x18\x02 \x01(\bR\baccepted\x12#\n" +
-	"\rreject_reason\x18\x03 \x01(\tR\frejectReason\"\xd8\x02\n" +
+	"\rreject_reason\x18\x03 \x01(\tR\frejectReason\"\x81\x03\n" +
 	"\n" +
 	"TokenChunk\x12\x1d\n" +
 	"\n" +
@@ -2393,7 +2406,9 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\x05error\x18\a \x01(\tR\x05error\x12\x1c\n" +
 	"\treasoning\x18\b \x01(\tR\treasoning\x12<\n" +
 	"\n" +
-	"tool_calls\x18\t \x03(\v2\x1d.flock.types.v1.ToolCallDeltaR\ttoolCalls\"\xcc\x01\n" +
+	"tool_calls\x18\t \x03(\v2\x1d.flock.types.v1.ToolCallDeltaR\ttoolCalls\x12'\n" +
+	"\x0finvalid_request\x18\n" +
+	" \x01(\bR\x0einvalidRequest\"\xcc\x01\n" +
 	"\x0fEmbeddingResult\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1e\n" +

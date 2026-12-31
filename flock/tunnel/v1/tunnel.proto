@@ -123,6 +123,12 @@ message TokenChunk {
   // any ends with FINISH_REASON_TOOL_CALLS, or with FINISH_REASON_LENGTH
   // when it was cut off inside a call.
   repeated flock.types.v1.ToolCallDelta tool_calls = 9;
+  // Set with FINISH_REASON_ERROR when the request itself cannot be
+  // served by any node: the runtime refused a tool's parameter schema or
+  // the response schema (error carries its message). The coordinator
+  // does not retry elsewhere and does not hold it against the node; the
+  // customer gets 400. The same idea as EmbeddingResult.invalid_input.
+  bool invalid_request = 10;
 }
 
 message EmbeddingResult {

@@ -161,6 +161,7 @@ message ResponseFormat {
 | `tunnel.TokenChunk` | `repeated types.ToolCallDelta tool_calls = 9` | Calls in the answer. |
 | `control.RouteChunk` | `repeated types.ToolCallDelta tool_calls = 9` | Coordinator to gateway. |
 | `types.ModelState` | `bool tools = 7` | The node serves tools and structured output for this loaded model. |
+| `tunnel.TokenChunk` | `bool invalid_request = 10` | The runtime refused a schema: the customer's error, not the node's. |
 | `types.FinishReason` | `FINISH_REASON_TOOL_CALLS = 5` | The answer ended in calls. |
 
 The dispatch signature covers every field but itself, so the new fields
@@ -227,10 +228,13 @@ and the response schema.
 
 **The customer's mistakes are the customer's.** The gateway validates
 shape and size (below). A schema that passes the gateway and that the
-runtime still cannot compile comes back from the node as an
-invalid-request error (the pattern of design note
-2026-11-21-embedding-invalid-input): the customer gets 400, the node is
-not retried and not penalised.
+runtime still cannot compile comes back from the node with
+`FINISH_REASON_ERROR`, `invalid_request = true` and the runtime's
+message in `error` (the pattern of design note
+2026-11-21-embedding-invalid-input): the customer gets 400, the request
+is not retried on another node and the node is not penalised. The
+coordinator honours the flag only on a request that carried a schema, so
+a node cannot use it to turn ordinary requests into free failures.
 
 **Structured output.** `JSON_OBJECT`: the answer's text is one JSON
 value. `JSON_SCHEMA`: it matches the schema. Both constrain `delta`
