@@ -445,12 +445,16 @@ message DecisionAnswer {
   double confidence = 7;
 }
 
-// Privacy tier per SPEC §2.1.
+// Privacy tier per SPEC §2.1, and the testbed tier.
 enum Tier {
   TIER_UNSPECIFIED = 0;
   TIER_OPEN = 1;
   TIER_VERIFIED = 2;
   TIER_PRIVATE = 3;
+  // Load tests of the mesh itself. Not a privacy level: a request at this
+  // tier goes only to nodes that belong to it (NodeSummary.tiers), and a
+  // node that belongs only to it serves nothing else.
+  TIER_TESTBED = 4;
 }
 
 enum FinishReason {

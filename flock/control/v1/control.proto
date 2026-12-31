@@ -30,7 +30,8 @@ service ControlService {
   // ListNodes returns registry + live state for ops tooling and the console.
   rpc ListNodes(ListNodesRequest) returns (ListNodesResponse);
 
-  // FleetStatus returns aggregate capacity vs. demand per model.
+  // FleetStatus returns aggregate capacity vs. demand per model, for the
+  // whole fleet or for one tier.
   rpc FleetStatus(FleetStatusRequest) returns (FleetStatusResponse);
 
   // ReinstateNode lifts a ban or slash lockout from ops tooling: the node's
@@ -55,6 +56,16 @@ service ControlService {
   // the ban. Unlinking an already unlinked node succeeds and changes
   // nothing.
   rpc UnlinkNode(UnlinkNodeRequest) returns (UnlinkNodeResponse);
+
+  // SetNodeTiers replaces the list of tiers a node belongs to
+  // (NodeSummary.tiers). It is stored with the node, so it survives
+  // reconnects and coordinator restarts, and it applies from the next
+  // request routed: a request the node is already serving finishes, its
+  // session stays open and its models stay loaded. Setting the list a node
+  // already has succeeds and changes nothing.
+  // An empty list, a repeated tier, or a tier other than OPEN and TESTBED
+  // is InvalidArgument; an unknown node is NotFound.
+  rpc SetNodeTiers(SetNodeTiersRequest) returns (SetNodeTiersResponse);
 }
 
 message RouteRequest {
@@ -182,6 +193,12 @@ message NodeSummary {
   // Measured loaded-model memory from the last heartbeat.
   uint64 ram_used_mb = 12;
   uint64 vram_used_mb = 13;
+  // Tiers the node belongs to, set with SetNodeTiers. TIER_OPEN: it serves
+  // customers, at every privacy tier its standing allows (OPEN, VERIFIED,
+  // PRIVATE). TIER_TESTBED: it serves requests at that tier. A node can
+  // have both. Empty means the coordinator predates the field: read it as
+  // TIER_OPEN alone.
+  repeated flock.types.v1.Tier tiers = 14;
 }
 
 message ListNodesResponse {
@@ -189,7 +206,13 @@ message ListNodesResponse {
   string next_page_token = 2;
 }
 
-message FleetStatusRequest {}
+message FleetStatusRequest {
+  // TIER_OPEN: only nodes that serve customers, and customers' demand (all
+  // three privacy tiers). TIER_TESTBED: only nodes in that tier, and its
+  // demand. Unset: every node and all demand. VERIFIED and PRIVATE are
+  // InvalidArgument.
+  flock.types.v1.Tier tier = 1;
+}
 
 message ReinstateNodeRequest {
   string node_id = 1;
@@ -211,6 +234,17 @@ message UnlinkNodeRequest {
 }
 
 message UnlinkNodeResponse {
+  NodeSummary node = 1;
+}
+
+message SetNodeTiersRequest {
+  string node_id = 1;
+  // The whole new list, not a change to the current one.
+  repeated flock.types.v1.Tier tiers = 2;
+  string reason = 3; // audit trail; free text ("load test on Friday")
+}
+
+message SetNodeTiersResponse {
   NodeSummary node = 1;
 }
 
