@@ -1,7 +1,7 @@
 # Design note: tool calling and structured output (additive, 2026-12-31)
 
-Status: proposed. This note is the contract; the `.proto` change lands in
-the same pull request once the note is agreed. Additive only: new
+Status: agreed by Anderson 2026-12-31 ("Start building"). This note is
+the contract; the `.proto` change is in the same pull request. Additive only: new
 messages, new fields, one new enum value. Consumers: the control-plane
 gateway and coordinator, and flockd from the release that reads the new
 fields.
@@ -157,9 +157,10 @@ message ResponseFormat {
 | `types.ChatMessage` | `string tool_call_id = 5` | A `role: "tool"` message: which call this is the result of. |
 | `tunnel.DispatchRequest` | `types.ChatTools tools = 14` | The request's tools. kind=CHAT only. |
 | `tunnel.DispatchRequest` | `types.ResponseFormat response_format = 15` | Structured output. kind=CHAT only. |
-| `control.RouteRequest` | the same two fields, at its next free numbers | Gateway to coordinator. |
+| `control.RouteRequest` | `tools = 10`, `response_format = 11` | Gateway to coordinator. |
 | `tunnel.TokenChunk` | `repeated types.ToolCallDelta tool_calls = 9` | Calls in the answer. |
-| `control.RouteChunk` | `repeated types.ToolCallDelta tool_calls`, at its next free number | Coordinator to gateway. |
+| `control.RouteChunk` | `repeated types.ToolCallDelta tool_calls = 9` | Coordinator to gateway. |
+| `types.ModelState` | `bool tools = 7` | The node serves tools and structured output for this loaded model. |
 | `types.FinishReason` | `FINISH_REASON_TOOL_CALLS = 5` | The answer ended in calls. |
 
 The dispatch signature covers every field but itself, so the new fields
@@ -168,12 +169,12 @@ without a response format has the same bytes as today.
 
 ## Semantics
 
-**Who is sent it.** As with `reasoning_effort`: a daemon older than the
-release that reads these fields is never sent a request that sets them.
-The coordinator filters by the node's reported version, and by the
-model's catalog capability (below). No candidate node means the
-customer gets 400 `unsupported_parameter` naming the model, not a
-timeout.
+**Who is sent it.** As with `image_input`: a node reports
+`ModelState.tools` for a loaded model it can serve tools and structured
+output on, and the coordinator sends a request that sets either field
+only to such a node, and only for a model with the catalog capability
+(below). No candidate node means the customer gets 400
+`unsupported_parameter` naming the model, not a timeout.
 
 **What the node guarantees.** The modes are promises about the answer,
 and the node keeps them whatever the runtime does by itself:
@@ -314,7 +315,7 @@ A capability flag is set by a test run, never by hand.
 
 | Old side | New side | Behaviour |
 |---|---|---|
-| Old daemon | New control plane | Never sent a request with the new fields. |
+| Old daemon | New control plane | Never reports `ModelState.tools`, so it is never sent the new fields. |
 | New daemon | Old control plane | Never receives them; unchanged. |
 | Old gateway | New coordinator | Never sets them; unchanged. |
 | Request without tools or format | any | Byte-identical to today. |

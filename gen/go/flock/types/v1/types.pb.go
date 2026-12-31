@@ -85,6 +85,113 @@ func (ModelKind) EnumDescriptor() ([]byte, []int) {
 	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{0}
 }
 
+// ToolChoiceMode is a promise about the answer, kept by the node
+// whatever its runtime does by itself.
+type ToolChoiceMode int32
+
+const (
+	ToolChoiceMode_TOOL_CHOICE_MODE_UNSPECIFIED ToolChoiceMode = 0 // the request has no tools
+	ToolChoiceMode_TOOL_CHOICE_MODE_AUTO        ToolChoiceMode = 1 // text, calls, or both
+	// No call, and no tool markup in the text. The definitions are context.
+	ToolChoiceMode_TOOL_CHOICE_MODE_NONE     ToolChoiceMode = 2
+	ToolChoiceMode_TOOL_CHOICE_MODE_REQUIRED ToolChoiceMode = 3 // at least one well-formed call
+	ToolChoiceMode_TOOL_CHOICE_MODE_NAMED    ToolChoiceMode = 4 // exactly one call, to ChatTools.name
+)
+
+// Enum value maps for ToolChoiceMode.
+var (
+	ToolChoiceMode_name = map[int32]string{
+		0: "TOOL_CHOICE_MODE_UNSPECIFIED",
+		1: "TOOL_CHOICE_MODE_AUTO",
+		2: "TOOL_CHOICE_MODE_NONE",
+		3: "TOOL_CHOICE_MODE_REQUIRED",
+		4: "TOOL_CHOICE_MODE_NAMED",
+	}
+	ToolChoiceMode_value = map[string]int32{
+		"TOOL_CHOICE_MODE_UNSPECIFIED": 0,
+		"TOOL_CHOICE_MODE_AUTO":        1,
+		"TOOL_CHOICE_MODE_NONE":        2,
+		"TOOL_CHOICE_MODE_REQUIRED":    3,
+		"TOOL_CHOICE_MODE_NAMED":       4,
+	}
+)
+
+func (x ToolChoiceMode) Enum() *ToolChoiceMode {
+	p := new(ToolChoiceMode)
+	*p = x
+	return p
+}
+
+func (x ToolChoiceMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ToolChoiceMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_flock_types_v1_types_proto_enumTypes[1].Descriptor()
+}
+
+func (ToolChoiceMode) Type() protoreflect.EnumType {
+	return &file_flock_types_v1_types_proto_enumTypes[1]
+}
+
+func (x ToolChoiceMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ToolChoiceMode.Descriptor instead.
+func (ToolChoiceMode) EnumDescriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{1}
+}
+
+type ResponseFormatKind int32
+
+const (
+	ResponseFormatKind_RESPONSE_FORMAT_KIND_UNSPECIFIED ResponseFormatKind = 0 // text
+	ResponseFormatKind_RESPONSE_FORMAT_KIND_JSON_OBJECT ResponseFormatKind = 1 // the answer's text is one JSON value
+	ResponseFormatKind_RESPONSE_FORMAT_KIND_JSON_SCHEMA ResponseFormatKind = 2 // and it matches schema_json
+)
+
+// Enum value maps for ResponseFormatKind.
+var (
+	ResponseFormatKind_name = map[int32]string{
+		0: "RESPONSE_FORMAT_KIND_UNSPECIFIED",
+		1: "RESPONSE_FORMAT_KIND_JSON_OBJECT",
+		2: "RESPONSE_FORMAT_KIND_JSON_SCHEMA",
+	}
+	ResponseFormatKind_value = map[string]int32{
+		"RESPONSE_FORMAT_KIND_UNSPECIFIED": 0,
+		"RESPONSE_FORMAT_KIND_JSON_OBJECT": 1,
+		"RESPONSE_FORMAT_KIND_JSON_SCHEMA": 2,
+	}
+)
+
+func (x ResponseFormatKind) Enum() *ResponseFormatKind {
+	p := new(ResponseFormatKind)
+	*p = x
+	return p
+}
+
+func (x ResponseFormatKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ResponseFormatKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_flock_types_v1_types_proto_enumTypes[2].Descriptor()
+}
+
+func (ResponseFormatKind) Type() protoreflect.EnumType {
+	return &file_flock_types_v1_types_proto_enumTypes[2]
+}
+
+func (x ResponseFormatKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ResponseFormatKind.Descriptor instead.
+func (ResponseFormatKind) EnumDescriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{2}
+}
+
 type RequestKind int32
 
 const (
@@ -136,11 +243,11 @@ func (x RequestKind) String() string {
 }
 
 func (RequestKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_flock_types_v1_types_proto_enumTypes[1].Descriptor()
+	return file_flock_types_v1_types_proto_enumTypes[3].Descriptor()
 }
 
 func (RequestKind) Type() protoreflect.EnumType {
-	return &file_flock_types_v1_types_proto_enumTypes[1]
+	return &file_flock_types_v1_types_proto_enumTypes[3]
 }
 
 func (x RequestKind) Number() protoreflect.EnumNumber {
@@ -149,7 +256,7 @@ func (x RequestKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RequestKind.Descriptor instead.
 func (RequestKind) EnumDescriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{1}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{3}
 }
 
 type DecisionQuestionType int32
@@ -191,11 +298,11 @@ func (x DecisionQuestionType) String() string {
 }
 
 func (DecisionQuestionType) Descriptor() protoreflect.EnumDescriptor {
-	return file_flock_types_v1_types_proto_enumTypes[2].Descriptor()
+	return file_flock_types_v1_types_proto_enumTypes[4].Descriptor()
 }
 
 func (DecisionQuestionType) Type() protoreflect.EnumType {
-	return &file_flock_types_v1_types_proto_enumTypes[2]
+	return &file_flock_types_v1_types_proto_enumTypes[4]
 }
 
 func (x DecisionQuestionType) Number() protoreflect.EnumNumber {
@@ -204,7 +311,7 @@ func (x DecisionQuestionType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DecisionQuestionType.Descriptor instead.
 func (DecisionQuestionType) EnumDescriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{2}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{4}
 }
 
 // Privacy tier per SPEC §2.1.
@@ -244,11 +351,11 @@ func (x Tier) String() string {
 }
 
 func (Tier) Descriptor() protoreflect.EnumDescriptor {
-	return file_flock_types_v1_types_proto_enumTypes[3].Descriptor()
+	return file_flock_types_v1_types_proto_enumTypes[5].Descriptor()
 }
 
 func (Tier) Type() protoreflect.EnumType {
-	return &file_flock_types_v1_types_proto_enumTypes[3]
+	return &file_flock_types_v1_types_proto_enumTypes[5]
 }
 
 func (x Tier) Number() protoreflect.EnumNumber {
@@ -257,7 +364,7 @@ func (x Tier) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Tier.Descriptor instead.
 func (Tier) EnumDescriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{3}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{5}
 }
 
 type FinishReason int32
@@ -271,6 +378,8 @@ const (
 	FinishReason_FINISH_REASON_LENGTH    FinishReason = 2
 	FinishReason_FINISH_REASON_CANCELLED FinishReason = 3
 	FinishReason_FINISH_REASON_ERROR     FinishReason = 4
+	// The answer ended in one or more tool calls (TokenChunk.tool_calls).
+	FinishReason_FINISH_REASON_TOOL_CALLS FinishReason = 5
 )
 
 // Enum value maps for FinishReason.
@@ -281,6 +390,7 @@ var (
 		2: "FINISH_REASON_LENGTH",
 		3: "FINISH_REASON_CANCELLED",
 		4: "FINISH_REASON_ERROR",
+		5: "FINISH_REASON_TOOL_CALLS",
 	}
 	FinishReason_value = map[string]int32{
 		"FINISH_REASON_UNSPECIFIED": 0,
@@ -288,6 +398,7 @@ var (
 		"FINISH_REASON_LENGTH":      2,
 		"FINISH_REASON_CANCELLED":   3,
 		"FINISH_REASON_ERROR":       4,
+		"FINISH_REASON_TOOL_CALLS":  5,
 	}
 )
 
@@ -302,11 +413,11 @@ func (x FinishReason) String() string {
 }
 
 func (FinishReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_flock_types_v1_types_proto_enumTypes[4].Descriptor()
+	return file_flock_types_v1_types_proto_enumTypes[6].Descriptor()
 }
 
 func (FinishReason) Type() protoreflect.EnumType {
-	return &file_flock_types_v1_types_proto_enumTypes[4]
+	return &file_flock_types_v1_types_proto_enumTypes[6]
 }
 
 func (x FinishReason) Number() protoreflect.EnumNumber {
@@ -315,7 +426,7 @@ func (x FinishReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use FinishReason.Descriptor instead.
 func (FinishReason) EnumDescriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{4}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{6}
 }
 
 // NodeState as reported in heartbeats.
@@ -359,11 +470,11 @@ func (x NodeState) String() string {
 }
 
 func (NodeState) Descriptor() protoreflect.EnumDescriptor {
-	return file_flock_types_v1_types_proto_enumTypes[5].Descriptor()
+	return file_flock_types_v1_types_proto_enumTypes[7].Descriptor()
 }
 
 func (NodeState) Type() protoreflect.EnumType {
-	return &file_flock_types_v1_types_proto_enumTypes[5]
+	return &file_flock_types_v1_types_proto_enumTypes[7]
 }
 
 func (x NodeState) Number() protoreflect.EnumNumber {
@@ -372,7 +483,7 @@ func (x NodeState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use NodeState.Descriptor instead.
 func (NodeState) EnumDescriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{5}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{7}
 }
 
 // GpuInfo describes a single accelerator visible to the daemon.
@@ -1249,10 +1360,16 @@ func (x *GenerationParams) GetReasoningEffort() string {
 // estimate) sees the message's text. A reader that understands parts and
 // finds them non-empty must use parts and ignore content.
 type ChatMessage struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Role          string                 `protobuf:"bytes,1,opt,name=role,proto3" json:"role,omitempty"` // "system", "user", "assistant", "tool"
-	Content       string                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
-	Parts         []*ContentPart         `protobuf:"bytes,3,rep,name=parts,proto3" json:"parts,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Role    string                 `protobuf:"bytes,1,opt,name=role,proto3" json:"role,omitempty"` // "system", "user", "assistant", "tool"
+	Content string                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	Parts   []*ContentPart         `protobuf:"bytes,3,rep,name=parts,proto3" json:"parts,omitempty"`
+	// An assistant message that called tools, as the customer sends it back
+	// with the conversation. content may be empty beside it (design note
+	// 2026-12-31-tool-calling-structured-output).
+	ToolCalls []*ToolCall `protobuf:"bytes,4,rep,name=tool_calls,json=toolCalls,proto3" json:"tool_calls,omitempty"`
+	// A role "tool" message: the id of the call this is the result of.
+	ToolCallId    string `protobuf:"bytes,5,opt,name=tool_call_id,json=toolCallId,proto3" json:"tool_call_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1308,6 +1425,371 @@ func (x *ChatMessage) GetParts() []*ContentPart {
 	return nil
 }
 
+func (x *ChatMessage) GetToolCalls() []*ToolCall {
+	if x != nil {
+		return x.ToolCalls
+	}
+	return nil
+}
+
+func (x *ChatMessage) GetToolCallId() string {
+	if x != nil {
+		return x.ToolCallId
+	}
+	return ""
+}
+
+// ToolDefinition is one function the model may call.
+type ToolDefinition struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ^[A-Za-z0-9_-]{1,64}$, unique in the request (the gateway checks).
+	Name        string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	// The parameters as JSON Schema: canonical JSON (keys sorted, no
+	// insignificant whitespace) written by the gateway, so two gateways
+	// sign the same bytes. "" is a function with no parameters.
+	ParametersJson string `protobuf:"bytes,3,opt,name=parameters_json,json=parametersJson,proto3" json:"parameters_json,omitempty"`
+	// OpenAI's `strict`: the call's arguments must match the schema.
+	Strict        bool `protobuf:"varint,4,opt,name=strict,proto3" json:"strict,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ToolDefinition) Reset() {
+	*x = ToolDefinition{}
+	mi := &file_flock_types_v1_types_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ToolDefinition) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ToolDefinition) ProtoMessage() {}
+
+func (x *ToolDefinition) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_types_v1_types_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ToolDefinition.ProtoReflect.Descriptor instead.
+func (*ToolDefinition) Descriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ToolDefinition) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ToolDefinition) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *ToolDefinition) GetParametersJson() string {
+	if x != nil {
+		return x.ParametersJson
+	}
+	return ""
+}
+
+func (x *ToolDefinition) GetStrict() bool {
+	if x != nil {
+		return x.Strict
+	}
+	return false
+}
+
+// ChatTools is everything a chat request says about tools.
+type ChatTools struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Definitions []*ToolDefinition      `protobuf:"bytes,1,rep,name=definitions,proto3" json:"definitions,omitempty"`
+	Choice      ToolChoiceMode         `protobuf:"varint,2,opt,name=choice,proto3,enum=flock.types.v1.ToolChoiceMode" json:"choice,omitempty"`
+	Name        string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"` // with TOOL_CHOICE_MODE_NAMED: a defined function
+	// False is at most one call in the answer. The gateway resolves the
+	// customer's parallel_tool_calls (default true) before routing.
+	Parallel      bool `protobuf:"varint,4,opt,name=parallel,proto3" json:"parallel,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChatTools) Reset() {
+	*x = ChatTools{}
+	mi := &file_flock_types_v1_types_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChatTools) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChatTools) ProtoMessage() {}
+
+func (x *ChatTools) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_types_v1_types_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChatTools.ProtoReflect.Descriptor instead.
+func (*ChatTools) Descriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ChatTools) GetDefinitions() []*ToolDefinition {
+	if x != nil {
+		return x.Definitions
+	}
+	return nil
+}
+
+func (x *ChatTools) GetChoice() ToolChoiceMode {
+	if x != nil {
+		return x.Choice
+	}
+	return ToolChoiceMode_TOOL_CHOICE_MODE_UNSPECIFIED
+}
+
+func (x *ChatTools) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ChatTools) GetParallel() bool {
+	if x != nil {
+		return x.Parallel
+	}
+	return false
+}
+
+// ToolCall is one whole call: in an assistant message of the conversation.
+type ToolCall struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Opaque. A node passes on the id its runtime made; ids differ between
+	// nodes and between runs and nothing compares them.
+	Id   string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// As the model wrote it. JSON unless the answer was cut off; matches
+	// the schema when the definition is strict.
+	ArgumentsJson string `protobuf:"bytes,3,opt,name=arguments_json,json=argumentsJson,proto3" json:"arguments_json,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ToolCall) Reset() {
+	*x = ToolCall{}
+	mi := &file_flock_types_v1_types_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ToolCall) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ToolCall) ProtoMessage() {}
+
+func (x *ToolCall) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_types_v1_types_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ToolCall.ProtoReflect.Descriptor instead.
+func (*ToolCall) Descriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ToolCall) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ToolCall) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ToolCall) GetArgumentsJson() string {
+	if x != nil {
+		return x.ArgumentsJson
+	}
+	return ""
+}
+
+// ToolCallDelta is a piece of a call in an answer. The first delta for an
+// index carries id and name; the arguments arrive in fragments, in order.
+// A node may send a whole call as one delta.
+type ToolCallDelta struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Index          uint32                 `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
+	Id             string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	Name           string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	ArgumentsDelta string                 `protobuf:"bytes,4,opt,name=arguments_delta,json=argumentsDelta,proto3" json:"arguments_delta,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ToolCallDelta) Reset() {
+	*x = ToolCallDelta{}
+	mi := &file_flock_types_v1_types_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ToolCallDelta) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ToolCallDelta) ProtoMessage() {}
+
+func (x *ToolCallDelta) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_types_v1_types_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ToolCallDelta.ProtoReflect.Descriptor instead.
+func (*ToolCallDelta) Descriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ToolCallDelta) GetIndex() uint32 {
+	if x != nil {
+		return x.Index
+	}
+	return 0
+}
+
+func (x *ToolCallDelta) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ToolCallDelta) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ToolCallDelta) GetArgumentsDelta() string {
+	if x != nil {
+		return x.ArgumentsDelta
+	}
+	return ""
+}
+
+// ResponseFormat constrains the answer's text (TokenChunk.delta). The
+// reasoning stream is never constrained.
+type ResponseFormat struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          ResponseFormatKind     `protobuf:"varint,1,opt,name=kind,proto3,enum=flock.types.v1.ResponseFormatKind" json:"kind,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`                               // json_schema.name
+	SchemaJson    string                 `protobuf:"bytes,3,opt,name=schema_json,json=schemaJson,proto3" json:"schema_json,omitempty"` // canonical JSON, with JSON_SCHEMA
+	Strict        bool                   `protobuf:"varint,4,opt,name=strict,proto3" json:"strict,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResponseFormat) Reset() {
+	*x = ResponseFormat{}
+	mi := &file_flock_types_v1_types_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResponseFormat) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResponseFormat) ProtoMessage() {}
+
+func (x *ResponseFormat) ProtoReflect() protoreflect.Message {
+	mi := &file_flock_types_v1_types_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResponseFormat.ProtoReflect.Descriptor instead.
+func (*ResponseFormat) Descriptor() ([]byte, []int) {
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ResponseFormat) GetKind() ResponseFormatKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ResponseFormatKind_RESPONSE_FORMAT_KIND_UNSPECIFIED
+}
+
+func (x *ResponseFormat) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ResponseFormat) GetSchemaJson() string {
+	if x != nil {
+		return x.SchemaJson
+	}
+	return ""
+}
+
+func (x *ResponseFormat) GetStrict() bool {
+	if x != nil {
+		return x.Strict
+	}
+	return false
+}
+
 // ContentPart is one piece of a message that carries more than text.
 type ContentPart struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1322,7 +1804,7 @@ type ContentPart struct {
 
 func (x *ContentPart) Reset() {
 	*x = ContentPart{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[9]
+	mi := &file_flock_types_v1_types_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1334,7 +1816,7 @@ func (x *ContentPart) String() string {
 func (*ContentPart) ProtoMessage() {}
 
 func (x *ContentPart) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[9]
+	mi := &file_flock_types_v1_types_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1347,7 +1829,7 @@ func (x *ContentPart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContentPart.ProtoReflect.Descriptor instead.
 func (*ContentPart) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{9}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ContentPart) GetPart() isContentPart_Part {
@@ -1410,7 +1892,7 @@ type ImagePart struct {
 
 func (x *ImagePart) Reset() {
 	*x = ImagePart{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[10]
+	mi := &file_flock_types_v1_types_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1422,7 +1904,7 @@ func (x *ImagePart) String() string {
 func (*ImagePart) ProtoMessage() {}
 
 func (x *ImagePart) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[10]
+	mi := &file_flock_types_v1_types_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1435,7 +1917,7 @@ func (x *ImagePart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImagePart.ProtoReflect.Descriptor instead.
 func (*ImagePart) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{10}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ImagePart) GetData() []byte {
@@ -1489,7 +1971,7 @@ type SpeechInput struct {
 
 func (x *SpeechInput) Reset() {
 	*x = SpeechInput{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[11]
+	mi := &file_flock_types_v1_types_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1501,7 +1983,7 @@ func (x *SpeechInput) String() string {
 func (*SpeechInput) ProtoMessage() {}
 
 func (x *SpeechInput) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[11]
+	mi := &file_flock_types_v1_types_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1514,7 +1996,7 @@ func (x *SpeechInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeechInput.ProtoReflect.Descriptor instead.
 func (*SpeechInput) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{11}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SpeechInput) GetText() string {
@@ -1581,7 +2063,7 @@ type ImageInput struct {
 
 func (x *ImageInput) Reset() {
 	*x = ImageInput{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[12]
+	mi := &file_flock_types_v1_types_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1593,7 +2075,7 @@ func (x *ImageInput) String() string {
 func (*ImageInput) ProtoMessage() {}
 
 func (x *ImageInput) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[12]
+	mi := &file_flock_types_v1_types_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1606,7 +2088,7 @@ func (x *ImageInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageInput.ProtoReflect.Descriptor instead.
 func (*ImageInput) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{12}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ImageInput) GetPrompt() string {
@@ -1685,7 +2167,7 @@ type MediaInfo struct {
 
 func (x *MediaInfo) Reset() {
 	*x = MediaInfo{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[13]
+	mi := &file_flock_types_v1_types_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1697,7 +2179,7 @@ func (x *MediaInfo) String() string {
 func (*MediaInfo) ProtoMessage() {}
 
 func (x *MediaInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[13]
+	mi := &file_flock_types_v1_types_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1710,7 +2192,7 @@ func (x *MediaInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MediaInfo.ProtoReflect.Descriptor instead.
 func (*MediaInfo) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{13}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *MediaInfo) GetWidth() uint32 {
@@ -1756,7 +2238,7 @@ type DecisionOption struct {
 
 func (x *DecisionOption) Reset() {
 	*x = DecisionOption{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[14]
+	mi := &file_flock_types_v1_types_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1768,7 +2250,7 @@ func (x *DecisionOption) String() string {
 func (*DecisionOption) ProtoMessage() {}
 
 func (x *DecisionOption) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[14]
+	mi := &file_flock_types_v1_types_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1781,7 +2263,7 @@ func (x *DecisionOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionOption.ProtoReflect.Descriptor instead.
 func (*DecisionOption) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{14}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *DecisionOption) GetKey() string {
@@ -1812,7 +2294,7 @@ type DecisionQuestion struct {
 
 func (x *DecisionQuestion) Reset() {
 	*x = DecisionQuestion{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[15]
+	mi := &file_flock_types_v1_types_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1824,7 +2306,7 @@ func (x *DecisionQuestion) String() string {
 func (*DecisionQuestion) ProtoMessage() {}
 
 func (x *DecisionQuestion) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[15]
+	mi := &file_flock_types_v1_types_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1837,7 +2319,7 @@ func (x *DecisionQuestion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionQuestion.ProtoReflect.Descriptor instead.
 func (*DecisionQuestion) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{15}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *DecisionQuestion) GetId() string {
@@ -1879,7 +2361,7 @@ type DecisionInput struct {
 
 func (x *DecisionInput) Reset() {
 	*x = DecisionInput{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[16]
+	mi := &file_flock_types_v1_types_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1891,7 +2373,7 @@ func (x *DecisionInput) String() string {
 func (*DecisionInput) ProtoMessage() {}
 
 func (x *DecisionInput) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[16]
+	mi := &file_flock_types_v1_types_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1904,7 +2386,7 @@ func (x *DecisionInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionInput.ProtoReflect.Descriptor instead.
 func (*DecisionInput) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{16}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *DecisionInput) GetStateJson() string {
@@ -1931,7 +2413,7 @@ type DecisionProbability struct {
 
 func (x *DecisionProbability) Reset() {
 	*x = DecisionProbability{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[17]
+	mi := &file_flock_types_v1_types_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1943,7 +2425,7 @@ func (x *DecisionProbability) String() string {
 func (*DecisionProbability) ProtoMessage() {}
 
 func (x *DecisionProbability) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[17]
+	mi := &file_flock_types_v1_types_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1956,7 +2438,7 @@ func (x *DecisionProbability) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionProbability.ProtoReflect.Descriptor instead.
 func (*DecisionProbability) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{17}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *DecisionProbability) GetKey() string {
@@ -1991,7 +2473,7 @@ type DecisionAnswer struct {
 
 func (x *DecisionAnswer) Reset() {
 	*x = DecisionAnswer{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[18]
+	mi := &file_flock_types_v1_types_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2003,7 +2485,7 @@ func (x *DecisionAnswer) String() string {
 func (*DecisionAnswer) ProtoMessage() {}
 
 func (x *DecisionAnswer) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[18]
+	mi := &file_flock_types_v1_types_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2016,7 +2498,7 @@ func (x *DecisionAnswer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionAnswer.ProtoReflect.Descriptor instead.
 func (*DecisionAnswer) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{18}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DecisionAnswer) GetQuestionId() string {
@@ -2091,7 +2573,7 @@ type Usage struct {
 
 func (x *Usage) Reset() {
 	*x = Usage{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[19]
+	mi := &file_flock_types_v1_types_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2103,7 +2585,7 @@ func (x *Usage) String() string {
 func (*Usage) ProtoMessage() {}
 
 func (x *Usage) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[19]
+	mi := &file_flock_types_v1_types_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2116,7 +2598,7 @@ func (x *Usage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Usage.ProtoReflect.Descriptor instead.
 func (*Usage) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{19}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Usage) GetPromptTokens() uint32 {
@@ -2190,14 +2672,22 @@ type ModelState struct {
 	// The coordinator sends a request that carries an image only to a node
 	// that reports this, so a daemon that predates the field (which would
 	// drop the image and answer from the text alone) is never sent one.
-	ImageInput    bool `protobuf:"varint,6,opt,name=image_input,json=imageInput,proto3" json:"image_input,omitempty"`
+	ImageInput bool `protobuf:"varint,6,opt,name=image_input,json=imageInput,proto3" json:"image_input,omitempty"`
+	// The daemon serves tool calling and structured output for this loaded
+	// model: it understands DispatchRequest.tools and response_format and
+	// keeps every ToolChoiceMode's promise. Meaningful with state "ready"
+	// only. As with image_input, the coordinator sends a request that sets
+	// either field only to a node that reports this, so a daemon that
+	// predates them (which would drop the tools and answer in prose) is
+	// never sent one.
+	Tools         bool `protobuf:"varint,7,opt,name=tools,proto3" json:"tools,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ModelState) Reset() {
 	*x = ModelState{}
-	mi := &file_flock_types_v1_types_proto_msgTypes[20]
+	mi := &file_flock_types_v1_types_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2209,7 +2699,7 @@ func (x *ModelState) String() string {
 func (*ModelState) ProtoMessage() {}
 
 func (x *ModelState) ProtoReflect() protoreflect.Message {
-	mi := &file_flock_types_v1_types_proto_msgTypes[20]
+	mi := &file_flock_types_v1_types_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2222,7 +2712,7 @@ func (x *ModelState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelState.ProtoReflect.Descriptor instead.
 func (*ModelState) Descriptor() ([]byte, []int) {
-	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{20}
+	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ModelState) GetModelId() string {
@@ -2263,6 +2753,13 @@ func (x *ModelState) GetReason() string {
 func (x *ModelState) GetImageInput() bool {
 	if x != nil {
 		return x.ImageInput
+	}
+	return false
+}
+
+func (x *ModelState) GetTools() bool {
+	if x != nil {
+		return x.Tools
 	}
 	return false
 }
@@ -2351,11 +2848,40 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\x04stop\x18\x05 \x03(\tR\x04stop\x12+\n" +
 	"\x11frequency_penalty\x18\x06 \x01(\x01R\x10frequencyPenalty\x12)\n" +
 	"\x10presence_penalty\x18\a \x01(\x01R\x0fpresencePenalty\x12)\n" +
-	"\x10reasoning_effort\x18\b \x01(\tR\x0freasoningEffort\"n\n" +
+	"\x10reasoning_effort\x18\b \x01(\tR\x0freasoningEffort\"\xc9\x01\n" +
 	"\vChatMessage\x12\x12\n" +
 	"\x04role\x18\x01 \x01(\tR\x04role\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x121\n" +
-	"\x05parts\x18\x03 \x03(\v2\x1b.flock.types.v1.ContentPartR\x05parts\"^\n" +
+	"\x05parts\x18\x03 \x03(\v2\x1b.flock.types.v1.ContentPartR\x05parts\x127\n" +
+	"\n" +
+	"tool_calls\x18\x04 \x03(\v2\x18.flock.types.v1.ToolCallR\ttoolCalls\x12 \n" +
+	"\ftool_call_id\x18\x05 \x01(\tR\n" +
+	"toolCallId\"\x87\x01\n" +
+	"\x0eToolDefinition\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\x12'\n" +
+	"\x0fparameters_json\x18\x03 \x01(\tR\x0eparametersJson\x12\x16\n" +
+	"\x06strict\x18\x04 \x01(\bR\x06strict\"\xb5\x01\n" +
+	"\tChatTools\x12@\n" +
+	"\vdefinitions\x18\x01 \x03(\v2\x1e.flock.types.v1.ToolDefinitionR\vdefinitions\x126\n" +
+	"\x06choice\x18\x02 \x01(\x0e2\x1e.flock.types.v1.ToolChoiceModeR\x06choice\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1a\n" +
+	"\bparallel\x18\x04 \x01(\bR\bparallel\"U\n" +
+	"\bToolCall\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12%\n" +
+	"\x0earguments_json\x18\x03 \x01(\tR\rargumentsJson\"r\n" +
+	"\rToolCallDelta\x12\x14\n" +
+	"\x05index\x18\x01 \x01(\rR\x05index\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12'\n" +
+	"\x0farguments_delta\x18\x04 \x01(\tR\x0eargumentsDelta\"\x95\x01\n" +
+	"\x0eResponseFormat\x126\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\".flock.types.v1.ResponseFormatKindR\x04kind\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1f\n" +
+	"\vschema_json\x18\x03 \x01(\tR\n" +
+	"schemaJson\x12\x16\n" +
+	"\x06strict\x18\x04 \x01(\bR\x06strict\"^\n" +
 	"\vContentPart\x12\x14\n" +
 	"\x04text\x18\x01 \x01(\tH\x00R\x04text\x121\n" +
 	"\x05image\x18\x02 \x01(\v2\x19.flock.types.v1.ImagePartH\x00R\x05imageB\x06\n" +
@@ -2421,7 +2947,7 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\x10input_characters\x18\x03 \x01(\rR\x0finputCharacters\x12&\n" +
 	"\x0foutput_audio_ms\x18\x04 \x01(\rR\routputAudioMs\x12#\n" +
 	"\routput_images\x18\x05 \x01(\rR\foutputImages\x12#\n" +
-	"\routput_pixels\x18\x06 \x01(\x04R\foutputPixels\"\xc7\x01\n" +
+	"\routput_pixels\x18\x06 \x01(\x04R\foutputPixels\"\xdd\x01\n" +
 	"\n" +
 	"ModelState\x12\x19\n" +
 	"\bmodel_id\x18\x01 \x01(\tR\amodelId\x12\x14\n" +
@@ -2430,14 +2956,25 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\x06origin\x18\x04 \x01(\tR\x06origin\x12\x16\n" +
 	"\x06reason\x18\x05 \x01(\tR\x06reason\x12\x1f\n" +
 	"\vimage_input\x18\x06 \x01(\bR\n" +
-	"imageInput*\x9c\x01\n" +
+	"imageInput\x12\x14\n" +
+	"\x05tools\x18\a \x01(\bR\x05tools*\x9c\x01\n" +
 	"\tModelKind\x12\x1a\n" +
 	"\x16MODEL_KIND_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fMODEL_KIND_CHAT\x10\x01\x12\x18\n" +
 	"\x14MODEL_KIND_EMBEDDING\x10\x02\x12\x17\n" +
 	"\x13MODEL_KIND_DECISION\x10\x03\x12\x15\n" +
 	"\x11MODEL_KIND_SPEECH\x10\x04\x12\x14\n" +
-	"\x10MODEL_KIND_IMAGE\x10\x05*\xc7\x01\n" +
+	"\x10MODEL_KIND_IMAGE\x10\x05*\xa3\x01\n" +
+	"\x0eToolChoiceMode\x12 \n" +
+	"\x1cTOOL_CHOICE_MODE_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15TOOL_CHOICE_MODE_AUTO\x10\x01\x12\x19\n" +
+	"\x15TOOL_CHOICE_MODE_NONE\x10\x02\x12\x1d\n" +
+	"\x19TOOL_CHOICE_MODE_REQUIRED\x10\x03\x12\x1a\n" +
+	"\x16TOOL_CHOICE_MODE_NAMED\x10\x04*\x86\x01\n" +
+	"\x12ResponseFormatKind\x12$\n" +
+	" RESPONSE_FORMAT_KIND_UNSPECIFIED\x10\x00\x12$\n" +
+	" RESPONSE_FORMAT_KIND_JSON_OBJECT\x10\x01\x12$\n" +
+	" RESPONSE_FORMAT_KIND_JSON_SCHEMA\x10\x02*\xc7\x01\n" +
 	"\vRequestKind\x12\x1c\n" +
 	"\x18REQUEST_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11REQUEST_KIND_CHAT\x10\x01\x12\x1b\n" +
@@ -2455,13 +2992,14 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\x10TIER_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tTIER_OPEN\x10\x01\x12\x11\n" +
 	"\rTIER_VERIFIED\x10\x02\x12\x10\n" +
-	"\fTIER_PRIVATE\x10\x03*\x95\x01\n" +
+	"\fTIER_PRIVATE\x10\x03*\xb3\x01\n" +
 	"\fFinishReason\x12\x1d\n" +
 	"\x19FINISH_REASON_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12FINISH_REASON_STOP\x10\x01\x12\x18\n" +
 	"\x14FINISH_REASON_LENGTH\x10\x02\x12\x1b\n" +
 	"\x17FINISH_REASON_CANCELLED\x10\x03\x12\x17\n" +
-	"\x13FINISH_REASON_ERROR\x10\x04*\x83\x01\n" +
+	"\x13FINISH_REASON_ERROR\x10\x04\x12\x1c\n" +
+	"\x18FINISH_REASON_TOOL_CALLS\x10\x05*\x83\x01\n" +
 	"\tNodeState\x12\x1a\n" +
 	"\x16NODE_STATE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10NODE_STATE_READY\x10\x01\x12\x13\n" +
@@ -2481,58 +3019,69 @@ func file_flock_types_v1_types_proto_rawDescGZIP() []byte {
 	return file_flock_types_v1_types_proto_rawDescData
 }
 
-var file_flock_types_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_flock_types_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_flock_types_v1_types_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
+var file_flock_types_v1_types_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_flock_types_v1_types_proto_goTypes = []any{
 	(ModelKind)(0),                // 0: flock.types.v1.ModelKind
-	(RequestKind)(0),              // 1: flock.types.v1.RequestKind
-	(DecisionQuestionType)(0),     // 2: flock.types.v1.DecisionQuestionType
-	(Tier)(0),                     // 3: flock.types.v1.Tier
-	(FinishReason)(0),             // 4: flock.types.v1.FinishReason
-	(NodeState)(0),                // 5: flock.types.v1.NodeState
-	(*GpuInfo)(nil),               // 6: flock.types.v1.GpuInfo
-	(*CapabilityProfile)(nil),     // 7: flock.types.v1.CapabilityProfile
-	(*RuntimeBuild)(nil),          // 8: flock.types.v1.RuntimeBuild
-	(*ArtifactPart)(nil),          // 9: flock.types.v1.ArtifactPart
-	(*ArtifactFile)(nil),          // 10: flock.types.v1.ArtifactFile
-	(*ModelSpec)(nil),             // 11: flock.types.v1.ModelSpec
-	(*ResourceBudget)(nil),        // 12: flock.types.v1.ResourceBudget
-	(*GenerationParams)(nil),      // 13: flock.types.v1.GenerationParams
-	(*ChatMessage)(nil),           // 14: flock.types.v1.ChatMessage
-	(*ContentPart)(nil),           // 15: flock.types.v1.ContentPart
-	(*ImagePart)(nil),             // 16: flock.types.v1.ImagePart
-	(*SpeechInput)(nil),           // 17: flock.types.v1.SpeechInput
-	(*ImageInput)(nil),            // 18: flock.types.v1.ImageInput
-	(*MediaInfo)(nil),             // 19: flock.types.v1.MediaInfo
-	(*DecisionOption)(nil),        // 20: flock.types.v1.DecisionOption
-	(*DecisionQuestion)(nil),      // 21: flock.types.v1.DecisionQuestion
-	(*DecisionInput)(nil),         // 22: flock.types.v1.DecisionInput
-	(*DecisionProbability)(nil),   // 23: flock.types.v1.DecisionProbability
-	(*DecisionAnswer)(nil),        // 24: flock.types.v1.DecisionAnswer
-	(*Usage)(nil),                 // 25: flock.types.v1.Usage
-	(*ModelState)(nil),            // 26: flock.types.v1.ModelState
-	(*timestamppb.Timestamp)(nil), // 27: google.protobuf.Timestamp
+	(ToolChoiceMode)(0),           // 1: flock.types.v1.ToolChoiceMode
+	(ResponseFormatKind)(0),       // 2: flock.types.v1.ResponseFormatKind
+	(RequestKind)(0),              // 3: flock.types.v1.RequestKind
+	(DecisionQuestionType)(0),     // 4: flock.types.v1.DecisionQuestionType
+	(Tier)(0),                     // 5: flock.types.v1.Tier
+	(FinishReason)(0),             // 6: flock.types.v1.FinishReason
+	(NodeState)(0),                // 7: flock.types.v1.NodeState
+	(*GpuInfo)(nil),               // 8: flock.types.v1.GpuInfo
+	(*CapabilityProfile)(nil),     // 9: flock.types.v1.CapabilityProfile
+	(*RuntimeBuild)(nil),          // 10: flock.types.v1.RuntimeBuild
+	(*ArtifactPart)(nil),          // 11: flock.types.v1.ArtifactPart
+	(*ArtifactFile)(nil),          // 12: flock.types.v1.ArtifactFile
+	(*ModelSpec)(nil),             // 13: flock.types.v1.ModelSpec
+	(*ResourceBudget)(nil),        // 14: flock.types.v1.ResourceBudget
+	(*GenerationParams)(nil),      // 15: flock.types.v1.GenerationParams
+	(*ChatMessage)(nil),           // 16: flock.types.v1.ChatMessage
+	(*ToolDefinition)(nil),        // 17: flock.types.v1.ToolDefinition
+	(*ChatTools)(nil),             // 18: flock.types.v1.ChatTools
+	(*ToolCall)(nil),              // 19: flock.types.v1.ToolCall
+	(*ToolCallDelta)(nil),         // 20: flock.types.v1.ToolCallDelta
+	(*ResponseFormat)(nil),        // 21: flock.types.v1.ResponseFormat
+	(*ContentPart)(nil),           // 22: flock.types.v1.ContentPart
+	(*ImagePart)(nil),             // 23: flock.types.v1.ImagePart
+	(*SpeechInput)(nil),           // 24: flock.types.v1.SpeechInput
+	(*ImageInput)(nil),            // 25: flock.types.v1.ImageInput
+	(*MediaInfo)(nil),             // 26: flock.types.v1.MediaInfo
+	(*DecisionOption)(nil),        // 27: flock.types.v1.DecisionOption
+	(*DecisionQuestion)(nil),      // 28: flock.types.v1.DecisionQuestion
+	(*DecisionInput)(nil),         // 29: flock.types.v1.DecisionInput
+	(*DecisionProbability)(nil),   // 30: flock.types.v1.DecisionProbability
+	(*DecisionAnswer)(nil),        // 31: flock.types.v1.DecisionAnswer
+	(*Usage)(nil),                 // 32: flock.types.v1.Usage
+	(*ModelState)(nil),            // 33: flock.types.v1.ModelState
+	(*timestamppb.Timestamp)(nil), // 34: google.protobuf.Timestamp
 }
 var file_flock_types_v1_types_proto_depIdxs = []int32{
-	6,  // 0: flock.types.v1.CapabilityProfile.gpus:type_name -> flock.types.v1.GpuInfo
-	8,  // 1: flock.types.v1.CapabilityProfile.runtimes:type_name -> flock.types.v1.RuntimeBuild
-	9,  // 2: flock.types.v1.ModelSpec.parts:type_name -> flock.types.v1.ArtifactPart
-	9,  // 3: flock.types.v1.ModelSpec.mmproj:type_name -> flock.types.v1.ArtifactPart
+	8,  // 0: flock.types.v1.CapabilityProfile.gpus:type_name -> flock.types.v1.GpuInfo
+	10, // 1: flock.types.v1.CapabilityProfile.runtimes:type_name -> flock.types.v1.RuntimeBuild
+	11, // 2: flock.types.v1.ModelSpec.parts:type_name -> flock.types.v1.ArtifactPart
+	11, // 3: flock.types.v1.ModelSpec.mmproj:type_name -> flock.types.v1.ArtifactPart
 	0,  // 4: flock.types.v1.ModelSpec.kind:type_name -> flock.types.v1.ModelKind
-	10, // 5: flock.types.v1.ModelSpec.files:type_name -> flock.types.v1.ArtifactFile
-	15, // 6: flock.types.v1.ChatMessage.parts:type_name -> flock.types.v1.ContentPart
-	16, // 7: flock.types.v1.ContentPart.image:type_name -> flock.types.v1.ImagePart
-	2,  // 8: flock.types.v1.DecisionQuestion.type:type_name -> flock.types.v1.DecisionQuestionType
-	20, // 9: flock.types.v1.DecisionQuestion.options:type_name -> flock.types.v1.DecisionOption
-	21, // 10: flock.types.v1.DecisionInput.questions:type_name -> flock.types.v1.DecisionQuestion
-	2,  // 11: flock.types.v1.DecisionAnswer.type:type_name -> flock.types.v1.DecisionQuestionType
-	23, // 12: flock.types.v1.DecisionAnswer.probabilities:type_name -> flock.types.v1.DecisionProbability
-	27, // 13: flock.types.v1.ModelState.loaded_at:type_name -> google.protobuf.Timestamp
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	12, // 5: flock.types.v1.ModelSpec.files:type_name -> flock.types.v1.ArtifactFile
+	22, // 6: flock.types.v1.ChatMessage.parts:type_name -> flock.types.v1.ContentPart
+	19, // 7: flock.types.v1.ChatMessage.tool_calls:type_name -> flock.types.v1.ToolCall
+	17, // 8: flock.types.v1.ChatTools.definitions:type_name -> flock.types.v1.ToolDefinition
+	1,  // 9: flock.types.v1.ChatTools.choice:type_name -> flock.types.v1.ToolChoiceMode
+	2,  // 10: flock.types.v1.ResponseFormat.kind:type_name -> flock.types.v1.ResponseFormatKind
+	23, // 11: flock.types.v1.ContentPart.image:type_name -> flock.types.v1.ImagePart
+	4,  // 12: flock.types.v1.DecisionQuestion.type:type_name -> flock.types.v1.DecisionQuestionType
+	27, // 13: flock.types.v1.DecisionQuestion.options:type_name -> flock.types.v1.DecisionOption
+	28, // 14: flock.types.v1.DecisionInput.questions:type_name -> flock.types.v1.DecisionQuestion
+	4,  // 15: flock.types.v1.DecisionAnswer.type:type_name -> flock.types.v1.DecisionQuestionType
+	30, // 16: flock.types.v1.DecisionAnswer.probabilities:type_name -> flock.types.v1.DecisionProbability
+	34, // 17: flock.types.v1.ModelState.loaded_at:type_name -> google.protobuf.Timestamp
+	18, // [18:18] is the sub-list for method output_type
+	18, // [18:18] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_flock_types_v1_types_proto_init() }
@@ -2540,7 +3089,7 @@ func file_flock_types_v1_types_proto_init() {
 	if File_flock_types_v1_types_proto != nil {
 		return
 	}
-	file_flock_types_v1_types_proto_msgTypes[9].OneofWrappers = []any{
+	file_flock_types_v1_types_proto_msgTypes[14].OneofWrappers = []any{
 		(*ContentPart_Text)(nil),
 		(*ContentPart_Image)(nil),
 	}
@@ -2549,8 +3098,8 @@ func file_flock_types_v1_types_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_flock_types_v1_types_proto_rawDesc), len(file_flock_types_v1_types_proto_rawDesc)),
-			NumEnums:      6,
-			NumMessages:   21,
+			NumEnums:      8,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

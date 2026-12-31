@@ -206,6 +206,87 @@ message ChatMessage {
   string role = 1; // "system", "user", "assistant", "tool"
   string content = 2;
   repeated ContentPart parts = 3;
+  // An assistant message that called tools, as the customer sends it back
+  // with the conversation. content may be empty beside it (design note
+  // 2026-12-31-tool-calling-structured-output).
+  repeated ToolCall tool_calls = 4;
+  // A role "tool" message: the id of the call this is the result of.
+  string tool_call_id = 5;
+}
+
+// ---- tool calling and structured output (kind=CHAT) ----
+//
+// Design note 2026-12-31-tool-calling-structured-output. A request that
+// uses none of this has the same bytes as before the note.
+
+// ToolDefinition is one function the model may call.
+message ToolDefinition {
+  // ^[A-Za-z0-9_-]{1,64}$, unique in the request (the gateway checks).
+  string name = 1;
+  string description = 2;
+  // The parameters as JSON Schema: canonical JSON (keys sorted, no
+  // insignificant whitespace) written by the gateway, so two gateways
+  // sign the same bytes. "" is a function with no parameters.
+  string parameters_json = 3;
+  // OpenAI's `strict`: the call's arguments must match the schema.
+  bool strict = 4;
+}
+
+// ToolChoiceMode is a promise about the answer, kept by the node
+// whatever its runtime does by itself.
+enum ToolChoiceMode {
+  TOOL_CHOICE_MODE_UNSPECIFIED = 0; // the request has no tools
+  TOOL_CHOICE_MODE_AUTO = 1;        // text, calls, or both
+  // No call, and no tool markup in the text. The definitions are context.
+  TOOL_CHOICE_MODE_NONE = 2;
+  TOOL_CHOICE_MODE_REQUIRED = 3; // at least one well-formed call
+  TOOL_CHOICE_MODE_NAMED = 4;    // exactly one call, to ChatTools.name
+}
+
+// ChatTools is everything a chat request says about tools.
+message ChatTools {
+  repeated ToolDefinition definitions = 1;
+  ToolChoiceMode choice = 2;
+  string name = 3; // with TOOL_CHOICE_MODE_NAMED: a defined function
+  // False is at most one call in the answer. The gateway resolves the
+  // customer's parallel_tool_calls (default true) before routing.
+  bool parallel = 4;
+}
+
+// ToolCall is one whole call: in an assistant message of the conversation.
+message ToolCall {
+  // Opaque. A node passes on the id its runtime made; ids differ between
+  // nodes and between runs and nothing compares them.
+  string id = 1;
+  string name = 2;
+  // As the model wrote it. JSON unless the answer was cut off; matches
+  // the schema when the definition is strict.
+  string arguments_json = 3;
+}
+
+// ToolCallDelta is a piece of a call in an answer. The first delta for an
+// index carries id and name; the arguments arrive in fragments, in order.
+// A node may send a whole call as one delta.
+message ToolCallDelta {
+  uint32 index = 1;
+  string id = 2;
+  string name = 3;
+  string arguments_delta = 4;
+}
+
+enum ResponseFormatKind {
+  RESPONSE_FORMAT_KIND_UNSPECIFIED = 0; // text
+  RESPONSE_FORMAT_KIND_JSON_OBJECT = 1; // the answer's text is one JSON value
+  RESPONSE_FORMAT_KIND_JSON_SCHEMA = 2; // and it matches schema_json
+}
+
+// ResponseFormat constrains the answer's text (TokenChunk.delta). The
+// reasoning stream is never constrained.
+message ResponseFormat {
+  ResponseFormatKind kind = 1;
+  string name = 2;        // json_schema.name
+  string schema_json = 3; // canonical JSON, with JSON_SCHEMA
+  bool strict = 4;
 }
 
 // ContentPart is one piece of a message that carries more than text.
@@ -381,6 +462,8 @@ enum FinishReason {
   FINISH_REASON_LENGTH = 2;
   FINISH_REASON_CANCELLED = 3;
   FINISH_REASON_ERROR = 4;
+  // The answer ended in one or more tool calls (TokenChunk.tool_calls).
+  FINISH_REASON_TOOL_CALLS = 5;
 }
 
 message Usage {
@@ -440,4 +523,12 @@ message ModelState {
   // that reports this, so a daemon that predates the field (which would
   // drop the image and answer from the text alone) is never sent one.
   bool image_input = 6;
+  // The daemon serves tool calling and structured output for this loaded
+  // model: it understands DispatchRequest.tools and response_format and
+  // keeps every ToolChoiceMode's promise. Meaningful with state "ready"
+  // only. As with image_input, the coordinator sends a request that sets
+  // either field only to a node that reports this, so a daemon that
+  // predates them (which would drop the tools and answer in prose) is
+  // never sent one.
+  bool tools = 7;
 }

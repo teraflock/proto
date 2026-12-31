@@ -118,6 +118,11 @@ message TokenChunk {
   // relayed in full: the customer is billed for reasoning tokens and
   // canary comparison diffs the whole stream.
   string reasoning = 8;
+  // Tool calls in the answer, in pieces (design note
+  // 2026-12-31-tool-calling-structured-output). An answer that carries
+  // any ends with FINISH_REASON_TOOL_CALLS, or with FINISH_REASON_LENGTH
+  // when it was cut off inside a call.
+  repeated flock.types.v1.ToolCallDelta tool_calls = 9;
 }
 
 message EmbeddingResult {
@@ -257,6 +262,10 @@ message DispatchRequest {
   flock.types.v1.DecisionInput decision = 11;      // kind=DECISION
   flock.types.v1.SpeechInput speech = 12;          // kind=SPEECH
   flock.types.v1.ImageInput image = 13;            // kind=IMAGE
+  // kind=CHAT: the request's tools and its response format. Sent only to
+  // a node whose ModelState for the model reports tools.
+  flock.types.v1.ChatTools tools = 14;
+  flock.types.v1.ResponseFormat response_format = 15;
 }
 
 message CancelRequest {

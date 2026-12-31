@@ -751,7 +751,12 @@ type TokenChunk struct {
 	// the gateway can expose it as OpenAI's `reasoning_content`. Both are
 	// relayed in full: the customer is billed for reasoning tokens and
 	// canary comparison diffs the whole stream.
-	Reasoning     string `protobuf:"bytes,8,opt,name=reasoning,proto3" json:"reasoning,omitempty"`
+	Reasoning string `protobuf:"bytes,8,opt,name=reasoning,proto3" json:"reasoning,omitempty"`
+	// Tool calls in the answer, in pieces (design note
+	// 2026-12-31-tool-calling-structured-output). An answer that carries
+	// any ends with FINISH_REASON_TOOL_CALLS, or with FINISH_REASON_LENGTH
+	// when it was cut off inside a call.
+	ToolCalls     []*v1.ToolCallDelta `protobuf:"bytes,9,rep,name=tool_calls,json=toolCalls,proto3" json:"tool_calls,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -840,6 +845,13 @@ func (x *TokenChunk) GetReasoning() string {
 		return x.Reasoning
 	}
 	return ""
+}
+
+func (x *TokenChunk) GetToolCalls() []*v1.ToolCallDelta {
+	if x != nil {
+		return x.ToolCalls
+	}
+	return nil
 }
 
 type EmbeddingResult struct {
@@ -1638,6 +1650,10 @@ type DispatchRequest struct {
 	Decision       *v1.DecisionInput      `protobuf:"bytes,11,opt,name=decision,proto3" json:"decision,omitempty"` // kind=DECISION
 	Speech         *v1.SpeechInput        `protobuf:"bytes,12,opt,name=speech,proto3" json:"speech,omitempty"`     // kind=SPEECH
 	Image          *v1.ImageInput         `protobuf:"bytes,13,opt,name=image,proto3" json:"image,omitempty"`       // kind=IMAGE
+	// kind=CHAT: the request's tools and its response format. Sent only to
+	// a node whose ModelState for the model reports tools.
+	Tools          *v1.ChatTools      `protobuf:"bytes,14,opt,name=tools,proto3" json:"tools,omitempty"`
+	ResponseFormat *v1.ResponseFormat `protobuf:"bytes,15,opt,name=response_format,json=responseFormat,proto3" json:"response_format,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -1759,6 +1775,20 @@ func (x *DispatchRequest) GetSpeech() *v1.SpeechInput {
 func (x *DispatchRequest) GetImage() *v1.ImageInput {
 	if x != nil {
 		return x.Image
+	}
+	return nil
+}
+
+func (x *DispatchRequest) GetTools() *v1.ChatTools {
+	if x != nil {
+		return x.Tools
+	}
+	return nil
+}
+
+func (x *DispatchRequest) GetResponseFormat() *v1.ResponseFormat {
+	if x != nil {
+		return x.ResponseFormat
 	}
 	return nil
 }
@@ -2349,7 +2379,7 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1a\n" +
 	"\baccepted\x18\x02 \x01(\bR\baccepted\x12#\n" +
-	"\rreject_reason\x18\x03 \x01(\tR\frejectReason\"\x9a\x02\n" +
+	"\rreject_reason\x18\x03 \x01(\tR\frejectReason\"\xd8\x02\n" +
 	"\n" +
 	"TokenChunk\x12\x1d\n" +
 	"\n" +
@@ -2361,7 +2391,9 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\rfinish_reason\x18\x05 \x01(\x0e2\x1c.flock.types.v1.FinishReasonR\ffinishReason\x12+\n" +
 	"\x05usage\x18\x06 \x01(\v2\x15.flock.types.v1.UsageR\x05usage\x12\x14\n" +
 	"\x05error\x18\a \x01(\tR\x05error\x12\x1c\n" +
-	"\treasoning\x18\b \x01(\tR\treasoning\"\xcc\x01\n" +
+	"\treasoning\x18\b \x01(\tR\treasoning\x12<\n" +
+	"\n" +
+	"tool_calls\x18\t \x03(\v2\x1d.flock.types.v1.ToolCallDeltaR\ttoolCalls\"\xcc\x01\n" +
 	"\x0fEmbeddingResult\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1e\n" +
@@ -2419,7 +2451,7 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12<\n" +
 	"\x1aheartbeat_interval_seconds\x18\x02 \x01(\rR\x18heartbeatIntervalSeconds\x122\n" +
-	"\x15min_supported_version\x18\x03 \x01(\tR\x13minSupportedVersion\"\xcb\x04\n" +
+	"\x15min_supported_version\x18\x03 \x01(\tR\x13minSupportedVersion\"\xc5\x05\n" +
 	"\x0fDispatchRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x19\n" +
@@ -2435,7 +2467,9 @@ const file_flock_tunnel_v1_tunnel_proto_rawDesc = "" +
 	" \x01(\fR\tsignature\x129\n" +
 	"\bdecision\x18\v \x01(\v2\x1d.flock.types.v1.DecisionInputR\bdecision\x123\n" +
 	"\x06speech\x18\f \x01(\v2\x1b.flock.types.v1.SpeechInputR\x06speech\x120\n" +
-	"\x05image\x18\r \x01(\v2\x1a.flock.types.v1.ImageInputR\x05image\"F\n" +
+	"\x05image\x18\r \x01(\v2\x1a.flock.types.v1.ImageInputR\x05image\x12/\n" +
+	"\x05tools\x18\x0e \x01(\v2\x19.flock.types.v1.ChatToolsR\x05tools\x12G\n" +
+	"\x0fresponse_format\x18\x0f \x01(\v2\x1e.flock.types.v1.ResponseFormatR\x0eresponseFormat\"F\n" +
 	"\rCancelRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x16\n" +
@@ -2534,15 +2568,18 @@ var file_flock_tunnel_v1_tunnel_proto_goTypes = []any{
 	(v1.NodeState)(0),             // 29: flock.types.v1.NodeState
 	(v1.FinishReason)(0),          // 30: flock.types.v1.FinishReason
 	(*v1.Usage)(nil),              // 31: flock.types.v1.Usage
-	(*v1.DecisionAnswer)(nil),     // 32: flock.types.v1.DecisionAnswer
-	(*v1.MediaInfo)(nil),          // 33: flock.types.v1.MediaInfo
-	(v1.RequestKind)(0),           // 34: flock.types.v1.RequestKind
-	(*v1.GenerationParams)(nil),   // 35: flock.types.v1.GenerationParams
-	(*v1.ChatMessage)(nil),        // 36: flock.types.v1.ChatMessage
-	(*v1.DecisionInput)(nil),      // 37: flock.types.v1.DecisionInput
-	(*v1.SpeechInput)(nil),        // 38: flock.types.v1.SpeechInput
-	(*v1.ImageInput)(nil),         // 39: flock.types.v1.ImageInput
-	(*v1.ModelSpec)(nil),          // 40: flock.types.v1.ModelSpec
+	(*v1.ToolCallDelta)(nil),      // 32: flock.types.v1.ToolCallDelta
+	(*v1.DecisionAnswer)(nil),     // 33: flock.types.v1.DecisionAnswer
+	(*v1.MediaInfo)(nil),          // 34: flock.types.v1.MediaInfo
+	(v1.RequestKind)(0),           // 35: flock.types.v1.RequestKind
+	(*v1.GenerationParams)(nil),   // 36: flock.types.v1.GenerationParams
+	(*v1.ChatMessage)(nil),        // 37: flock.types.v1.ChatMessage
+	(*v1.DecisionInput)(nil),      // 38: flock.types.v1.DecisionInput
+	(*v1.SpeechInput)(nil),        // 39: flock.types.v1.SpeechInput
+	(*v1.ImageInput)(nil),         // 40: flock.types.v1.ImageInput
+	(*v1.ChatTools)(nil),          // 41: flock.types.v1.ChatTools
+	(*v1.ResponseFormat)(nil),     // 42: flock.types.v1.ResponseFormat
+	(*v1.ModelSpec)(nil),          // 43: flock.types.v1.ModelSpec
 }
 var file_flock_tunnel_v1_tunnel_proto_depIdxs = []int32{
 	25, // 0: flock.tunnel.v1.EnrollRequest.capability:type_name -> flock.types.v1.CapabilityProfile
@@ -2566,47 +2603,50 @@ var file_flock_tunnel_v1_tunnel_proto_depIdxs = []int32{
 	26, // 18: flock.tunnel.v1.Heartbeat.at:type_name -> google.protobuf.Timestamp
 	30, // 19: flock.tunnel.v1.TokenChunk.finish_reason:type_name -> flock.types.v1.FinishReason
 	31, // 20: flock.tunnel.v1.TokenChunk.usage:type_name -> flock.types.v1.Usage
-	31, // 21: flock.tunnel.v1.EmbeddingResult.usage:type_name -> flock.types.v1.Usage
-	32, // 22: flock.tunnel.v1.DecisionResult.answers:type_name -> flock.types.v1.DecisionAnswer
-	31, // 23: flock.tunnel.v1.DecisionResult.usage:type_name -> flock.types.v1.Usage
-	33, // 24: flock.tunnel.v1.MediaChunk.info:type_name -> flock.types.v1.MediaInfo
-	31, // 25: flock.tunnel.v1.MediaChunk.usage:type_name -> flock.types.v1.Usage
-	32, // 26: flock.tunnel.v1.ChallengeResponse.answers:type_name -> flock.types.v1.DecisionAnswer
-	27, // 27: flock.tunnel.v1.ModelStateUpdate.model:type_name -> flock.types.v1.ModelState
-	28, // 28: flock.tunnel.v1.BudgetUpdate.budget:type_name -> flock.types.v1.ResourceBudget
-	16, // 29: flock.tunnel.v1.CoordinatorMessage.hello_ack:type_name -> flock.tunnel.v1.HelloAck
-	17, // 30: flock.tunnel.v1.CoordinatorMessage.dispatch:type_name -> flock.tunnel.v1.DispatchRequest
-	18, // 31: flock.tunnel.v1.CoordinatorMessage.cancel:type_name -> flock.tunnel.v1.CancelRequest
-	19, // 32: flock.tunnel.v1.CoordinatorMessage.challenge:type_name -> flock.tunnel.v1.Challenge
-	21, // 33: flock.tunnel.v1.CoordinatorMessage.model_assignment:type_name -> flock.tunnel.v1.ModelAssignment
-	22, // 34: flock.tunnel.v1.CoordinatorMessage.config:type_name -> flock.tunnel.v1.ConfigUpdate
-	23, // 35: flock.tunnel.v1.CoordinatorMessage.drain:type_name -> flock.tunnel.v1.Drain
-	24, // 36: flock.tunnel.v1.CoordinatorMessage.earnings:type_name -> flock.tunnel.v1.EarningsSnapshot
-	34, // 37: flock.tunnel.v1.DispatchRequest.kind:type_name -> flock.types.v1.RequestKind
-	35, // 38: flock.tunnel.v1.DispatchRequest.params:type_name -> flock.types.v1.GenerationParams
-	36, // 39: flock.tunnel.v1.DispatchRequest.messages:type_name -> flock.types.v1.ChatMessage
-	26, // 40: flock.tunnel.v1.DispatchRequest.deadline:type_name -> google.protobuf.Timestamp
-	37, // 41: flock.tunnel.v1.DispatchRequest.decision:type_name -> flock.types.v1.DecisionInput
-	38, // 42: flock.tunnel.v1.DispatchRequest.speech:type_name -> flock.types.v1.SpeechInput
-	39, // 43: flock.tunnel.v1.DispatchRequest.image:type_name -> flock.types.v1.ImageInput
-	35, // 44: flock.tunnel.v1.Challenge.params:type_name -> flock.types.v1.GenerationParams
-	37, // 45: flock.tunnel.v1.Challenge.decision:type_name -> flock.types.v1.DecisionInput
-	0,  // 46: flock.tunnel.v1.Placement.reason:type_name -> flock.tunnel.v1.PlacementReason
-	40, // 47: flock.tunnel.v1.ModelAssignment.assign:type_name -> flock.types.v1.ModelSpec
-	40, // 48: flock.tunnel.v1.ModelAssignment.stage:type_name -> flock.types.v1.ModelSpec
-	20, // 49: flock.tunnel.v1.ModelAssignment.placements:type_name -> flock.tunnel.v1.Placement
-	26, // 50: flock.tunnel.v1.Drain.deadline:type_name -> google.protobuf.Timestamp
-	26, // 51: flock.tunnel.v1.EarningsSnapshot.as_of:type_name -> google.protobuf.Timestamp
-	26, // 52: flock.tunnel.v1.EarningsSnapshot.next_vest_at:type_name -> google.protobuf.Timestamp
-	1,  // 53: flock.tunnel.v1.TunnelService.Enroll:input_type -> flock.tunnel.v1.EnrollRequest
-	3,  // 54: flock.tunnel.v1.TunnelService.Session:input_type -> flock.tunnel.v1.NodeMessage
-	2,  // 55: flock.tunnel.v1.TunnelService.Enroll:output_type -> flock.tunnel.v1.EnrollResponse
-	15, // 56: flock.tunnel.v1.TunnelService.Session:output_type -> flock.tunnel.v1.CoordinatorMessage
-	55, // [55:57] is the sub-list for method output_type
-	53, // [53:55] is the sub-list for method input_type
-	53, // [53:53] is the sub-list for extension type_name
-	53, // [53:53] is the sub-list for extension extendee
-	0,  // [0:53] is the sub-list for field type_name
+	32, // 21: flock.tunnel.v1.TokenChunk.tool_calls:type_name -> flock.types.v1.ToolCallDelta
+	31, // 22: flock.tunnel.v1.EmbeddingResult.usage:type_name -> flock.types.v1.Usage
+	33, // 23: flock.tunnel.v1.DecisionResult.answers:type_name -> flock.types.v1.DecisionAnswer
+	31, // 24: flock.tunnel.v1.DecisionResult.usage:type_name -> flock.types.v1.Usage
+	34, // 25: flock.tunnel.v1.MediaChunk.info:type_name -> flock.types.v1.MediaInfo
+	31, // 26: flock.tunnel.v1.MediaChunk.usage:type_name -> flock.types.v1.Usage
+	33, // 27: flock.tunnel.v1.ChallengeResponse.answers:type_name -> flock.types.v1.DecisionAnswer
+	27, // 28: flock.tunnel.v1.ModelStateUpdate.model:type_name -> flock.types.v1.ModelState
+	28, // 29: flock.tunnel.v1.BudgetUpdate.budget:type_name -> flock.types.v1.ResourceBudget
+	16, // 30: flock.tunnel.v1.CoordinatorMessage.hello_ack:type_name -> flock.tunnel.v1.HelloAck
+	17, // 31: flock.tunnel.v1.CoordinatorMessage.dispatch:type_name -> flock.tunnel.v1.DispatchRequest
+	18, // 32: flock.tunnel.v1.CoordinatorMessage.cancel:type_name -> flock.tunnel.v1.CancelRequest
+	19, // 33: flock.tunnel.v1.CoordinatorMessage.challenge:type_name -> flock.tunnel.v1.Challenge
+	21, // 34: flock.tunnel.v1.CoordinatorMessage.model_assignment:type_name -> flock.tunnel.v1.ModelAssignment
+	22, // 35: flock.tunnel.v1.CoordinatorMessage.config:type_name -> flock.tunnel.v1.ConfigUpdate
+	23, // 36: flock.tunnel.v1.CoordinatorMessage.drain:type_name -> flock.tunnel.v1.Drain
+	24, // 37: flock.tunnel.v1.CoordinatorMessage.earnings:type_name -> flock.tunnel.v1.EarningsSnapshot
+	35, // 38: flock.tunnel.v1.DispatchRequest.kind:type_name -> flock.types.v1.RequestKind
+	36, // 39: flock.tunnel.v1.DispatchRequest.params:type_name -> flock.types.v1.GenerationParams
+	37, // 40: flock.tunnel.v1.DispatchRequest.messages:type_name -> flock.types.v1.ChatMessage
+	26, // 41: flock.tunnel.v1.DispatchRequest.deadline:type_name -> google.protobuf.Timestamp
+	38, // 42: flock.tunnel.v1.DispatchRequest.decision:type_name -> flock.types.v1.DecisionInput
+	39, // 43: flock.tunnel.v1.DispatchRequest.speech:type_name -> flock.types.v1.SpeechInput
+	40, // 44: flock.tunnel.v1.DispatchRequest.image:type_name -> flock.types.v1.ImageInput
+	41, // 45: flock.tunnel.v1.DispatchRequest.tools:type_name -> flock.types.v1.ChatTools
+	42, // 46: flock.tunnel.v1.DispatchRequest.response_format:type_name -> flock.types.v1.ResponseFormat
+	36, // 47: flock.tunnel.v1.Challenge.params:type_name -> flock.types.v1.GenerationParams
+	38, // 48: flock.tunnel.v1.Challenge.decision:type_name -> flock.types.v1.DecisionInput
+	0,  // 49: flock.tunnel.v1.Placement.reason:type_name -> flock.tunnel.v1.PlacementReason
+	43, // 50: flock.tunnel.v1.ModelAssignment.assign:type_name -> flock.types.v1.ModelSpec
+	43, // 51: flock.tunnel.v1.ModelAssignment.stage:type_name -> flock.types.v1.ModelSpec
+	20, // 52: flock.tunnel.v1.ModelAssignment.placements:type_name -> flock.tunnel.v1.Placement
+	26, // 53: flock.tunnel.v1.Drain.deadline:type_name -> google.protobuf.Timestamp
+	26, // 54: flock.tunnel.v1.EarningsSnapshot.as_of:type_name -> google.protobuf.Timestamp
+	26, // 55: flock.tunnel.v1.EarningsSnapshot.next_vest_at:type_name -> google.protobuf.Timestamp
+	1,  // 56: flock.tunnel.v1.TunnelService.Enroll:input_type -> flock.tunnel.v1.EnrollRequest
+	3,  // 57: flock.tunnel.v1.TunnelService.Session:input_type -> flock.tunnel.v1.NodeMessage
+	2,  // 58: flock.tunnel.v1.TunnelService.Enroll:output_type -> flock.tunnel.v1.EnrollResponse
+	15, // 59: flock.tunnel.v1.TunnelService.Session:output_type -> flock.tunnel.v1.CoordinatorMessage
+	58, // [58:60] is the sub-list for method output_type
+	56, // [56:58] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_flock_tunnel_v1_tunnel_proto_init() }

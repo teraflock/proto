@@ -72,6 +72,10 @@ message RouteRequest {
   // queue longer (SPEC §2.3 — batch is the wedge).
   string latency_class = 8;
   uint32 max_latency_ms = 9;
+  // kind=CHAT: tools and response format, validated and canonicalised by
+  // the gateway (see tunnel DispatchRequest.tools).
+  flock.types.v1.ChatTools tools = 10;
+  flock.types.v1.ResponseFormat response_format = 11;
 }
 
 message RouteChunk {
@@ -85,6 +89,8 @@ message RouteChunk {
   uint32 ttfb_ms = 7;
   // Chain-of-thought delta (see tunnel TokenChunk.reasoning).
   string reasoning = 8;
+  // Tool call pieces (see tunnel TokenChunk.tool_calls).
+  repeated flock.types.v1.ToolCallDelta tool_calls = 9;
 }
 
 message RouteEmbeddingRequest {
