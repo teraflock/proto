@@ -200,6 +200,9 @@ How flockd keeps them on llama.cpp (from the spike; not on the wire):
   to `ToolCallDelta`s. Reasoning is unconstrained and can use up a token
   cap before the call starts, as it can before any answer; that ends
   with `FINISH_REASON_LENGTH`, which is what other providers return.
+  A forced choice whose request names no `reasoning_effort` runs with
+  reasoning off (decided 2026-12-31, flockd v0.12.1); a request that
+  names one gets what it asked for.
 - NONE: definitions stay in the prompt and the call-opening token of the
   model's template family is forbidden. The token comes from a small
   table per family, checked by the certification suite.
@@ -371,11 +374,21 @@ differs from or adds to the text above:
   on the reference and matches with different ids; a v0.11.0 daemon
   beside a new one never receives a tools request and still serves chat.
 - **Certified so far** (darwin-arm64-metal, llamacpp-b13368-1, suite
-  version 2): `qwen4-35b-a3b` Q4_K_M for all three flags;
-  `qwen3.6-35b-a3b` Q4_K_M for `tools` only. Its forced-choice failures
-  are two reasoning-on cases that reason past a 1500-token cap before the
-  call. Open question for Anderson: whether a forced choice should
-  default to reasoning off when the request does not say.
+  version 3, 85 cases): `qwen4-35b-a3b` Q4_K_M for all three flags;
+  `qwen3.6-35b-a3b` Q4_K_M for `tools` only.
+- **Forced choice defaults to reasoning off** (Anderson, 2026-12-31;
+  flockd v0.12.1): REQUIRED or NAMED with no `reasoning_effort` in the
+  request runs with reasoning off, since a call the request already
+  demands gains little from deliberation and can lose the whole token
+  cap to it. An explicit `reasoning_effort` is honoured. Suite version 3
+  tests both. On `qwen3.6` every default-effort forced case now passes;
+  the two that still fail ask for `reasoning_effort: low` on a prompt
+  that wants no tool and reason past a 4000-token cap before the call.
+  Open question: whether explicit-reasoning cases should gate
+  `tool_choice_forced`.
+- **Live** (2026-12-31): catalog v2026.12.4 carries the flags, the
+  control plane is deployed, and a tools request through the production
+  gateway was confirmed from the console playground.
 - **Reasoning effort** (found on the way, not part of the wire): a daemon
   sends only the levels a model's template lists, and maps "none" to the
   template's off switch; `qwen4` refused "none" and "medium" before.
