@@ -27,6 +27,7 @@ const (
 	ControlService_FleetStatus_FullMethodName    = "/flock.control.v1.ControlService/FleetStatus"
 	ControlService_ReinstateNode_FullMethodName  = "/flock.control.v1.ControlService/ReinstateNode"
 	ControlService_UnlinkNode_FullMethodName     = "/flock.control.v1.ControlService/UnlinkNode"
+	ControlService_SetNodeTiers_FullMethodName   = "/flock.control.v1.ControlService/SetNodeTiers"
 )
 
 // ControlServiceClient is the client API for ControlService service.
@@ -51,7 +52,8 @@ type ControlServiceClient interface {
 	RouteMedia(ctx context.Context, in *RouteMediaRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[RouteMediaChunk], error)
 	// ListNodes returns registry + live state for ops tooling and the console.
 	ListNodes(ctx context.Context, in *ListNodesRequest, opts ...grpc.CallOption) (*ListNodesResponse, error)
-	// FleetStatus returns aggregate capacity vs. demand per model.
+	// FleetStatus returns aggregate capacity vs. demand per model, for the
+	// whole fleet or for one tier.
 	FleetStatus(ctx context.Context, in *FleetStatusRequest, opts ...grpc.CallOption) (*FleetStatusResponse, error)
 	// ReinstateNode lifts a ban or slash lockout from ops tooling: the node's
 	// durable status returns to probation with a fresh initial reputation, and
@@ -74,6 +76,15 @@ type ControlServiceClient interface {
 	// the ban. Unlinking an already unlinked node succeeds and changes
 	// nothing.
 	UnlinkNode(ctx context.Context, in *UnlinkNodeRequest, opts ...grpc.CallOption) (*UnlinkNodeResponse, error)
+	// SetNodeTiers replaces the list of tiers a node belongs to
+	// (NodeSummary.tiers). It is stored with the node, so it survives
+	// reconnects and coordinator restarts, and it applies from the next
+	// request routed: a request the node is already serving finishes, its
+	// session stays open and its models stay loaded. Setting the list a node
+	// already has succeeds and changes nothing.
+	// An empty list, a repeated tier, or a tier other than OPEN and TESTBED
+	// is InvalidArgument; an unknown node is NotFound.
+	SetNodeTiers(ctx context.Context, in *SetNodeTiersRequest, opts ...grpc.CallOption) (*SetNodeTiersResponse, error)
 }
 
 type controlServiceClient struct {
@@ -182,6 +193,16 @@ func (c *controlServiceClient) UnlinkNode(ctx context.Context, in *UnlinkNodeReq
 	return out, nil
 }
 
+func (c *controlServiceClient) SetNodeTiers(ctx context.Context, in *SetNodeTiersRequest, opts ...grpc.CallOption) (*SetNodeTiersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetNodeTiersResponse)
+	err := c.cc.Invoke(ctx, ControlService_SetNodeTiers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ControlServiceServer is the server API for ControlService service.
 // All implementations must embed UnimplementedControlServiceServer
 // for forward compatibility.
@@ -204,7 +225,8 @@ type ControlServiceServer interface {
 	RouteMedia(*RouteMediaRequest, grpc.ServerStreamingServer[RouteMediaChunk]) error
 	// ListNodes returns registry + live state for ops tooling and the console.
 	ListNodes(context.Context, *ListNodesRequest) (*ListNodesResponse, error)
-	// FleetStatus returns aggregate capacity vs. demand per model.
+	// FleetStatus returns aggregate capacity vs. demand per model, for the
+	// whole fleet or for one tier.
 	FleetStatus(context.Context, *FleetStatusRequest) (*FleetStatusResponse, error)
 	// ReinstateNode lifts a ban or slash lockout from ops tooling: the node's
 	// durable status returns to probation with a fresh initial reputation, and
@@ -227,6 +249,15 @@ type ControlServiceServer interface {
 	// the ban. Unlinking an already unlinked node succeeds and changes
 	// nothing.
 	UnlinkNode(context.Context, *UnlinkNodeRequest) (*UnlinkNodeResponse, error)
+	// SetNodeTiers replaces the list of tiers a node belongs to
+	// (NodeSummary.tiers). It is stored with the node, so it survives
+	// reconnects and coordinator restarts, and it applies from the next
+	// request routed: a request the node is already serving finishes, its
+	// session stays open and its models stay loaded. Setting the list a node
+	// already has succeeds and changes nothing.
+	// An empty list, a repeated tier, or a tier other than OPEN and TESTBED
+	// is InvalidArgument; an unknown node is NotFound.
+	SetNodeTiers(context.Context, *SetNodeTiersRequest) (*SetNodeTiersResponse, error)
 	mustEmbedUnimplementedControlServiceServer()
 }
 
@@ -260,6 +291,9 @@ func (UnimplementedControlServiceServer) ReinstateNode(context.Context, *Reinsta
 }
 func (UnimplementedControlServiceServer) UnlinkNode(context.Context, *UnlinkNodeRequest) (*UnlinkNodeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UnlinkNode not implemented")
+}
+func (UnimplementedControlServiceServer) SetNodeTiers(context.Context, *SetNodeTiersRequest) (*SetNodeTiersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetNodeTiers not implemented")
 }
 func (UnimplementedControlServiceServer) mustEmbedUnimplementedControlServiceServer() {}
 func (UnimplementedControlServiceServer) testEmbeddedByValue()                        {}
@@ -412,6 +446,24 @@ func _ControlService_UnlinkNode_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ControlService_SetNodeTiers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetNodeTiersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ControlServiceServer).SetNodeTiers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ControlService_SetNodeTiers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ControlServiceServer).SetNodeTiers(ctx, req.(*SetNodeTiersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ControlService_ServiceDesc is the grpc.ServiceDesc for ControlService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -442,6 +494,10 @@ var ControlService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UnlinkNode",
 			Handler:    _ControlService_UnlinkNode_Handler,
+		},
+		{
+			MethodName: "SetNodeTiers",
+			Handler:    _ControlService_SetNodeTiers_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

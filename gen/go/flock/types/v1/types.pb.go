@@ -314,7 +314,7 @@ func (DecisionQuestionType) EnumDescriptor() ([]byte, []int) {
 	return file_flock_types_v1_types_proto_rawDescGZIP(), []int{4}
 }
 
-// Privacy tier per SPEC §2.1.
+// Privacy tier per SPEC §2.1, and the testbed tier.
 type Tier int32
 
 const (
@@ -322,6 +322,10 @@ const (
 	Tier_TIER_OPEN        Tier = 1
 	Tier_TIER_VERIFIED    Tier = 2
 	Tier_TIER_PRIVATE     Tier = 3
+	// Load tests of the mesh itself. Not a privacy level: a request at this
+	// tier goes only to nodes that belong to it (NodeSummary.tiers), and a
+	// node that belongs only to it serves nothing else.
+	Tier_TIER_TESTBED Tier = 4
 )
 
 // Enum value maps for Tier.
@@ -331,12 +335,14 @@ var (
 		1: "TIER_OPEN",
 		2: "TIER_VERIFIED",
 		3: "TIER_PRIVATE",
+		4: "TIER_TESTBED",
 	}
 	Tier_value = map[string]int32{
 		"TIER_UNSPECIFIED": 0,
 		"TIER_OPEN":        1,
 		"TIER_VERIFIED":    2,
 		"TIER_PRIVATE":     3,
+		"TIER_TESTBED":     4,
 	}
 )
 
@@ -2987,12 +2993,13 @@ const file_flock_types_v1_types_proto_rawDesc = "" +
 	"\"DECISION_QUESTION_TYPE_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dDECISION_QUESTION_TYPE_CHOICE\x10\x01\x12 \n" +
 	"\x1cDECISION_QUESTION_TYPE_SCORE\x10\x02\x12\x1f\n" +
-	"\x1bDECISION_QUESTION_TYPE_NOUL\x10\x03*P\n" +
+	"\x1bDECISION_QUESTION_TYPE_NOUL\x10\x03*b\n" +
 	"\x04Tier\x12\x14\n" +
 	"\x10TIER_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tTIER_OPEN\x10\x01\x12\x11\n" +
 	"\rTIER_VERIFIED\x10\x02\x12\x10\n" +
-	"\fTIER_PRIVATE\x10\x03*\xb3\x01\n" +
+	"\fTIER_PRIVATE\x10\x03\x12\x10\n" +
+	"\fTIER_TESTBED\x10\x04*\xb3\x01\n" +
 	"\fFinishReason\x12\x1d\n" +
 	"\x19FINISH_REASON_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12FINISH_REASON_STOP\x10\x01\x12\x18\n" +
